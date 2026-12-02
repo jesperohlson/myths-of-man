@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Myths of Man</title>
+<meta name="description" content="Myths of Man: a retro adventure game about the question 'What makes us human?'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12121c; --ink:#1b1b2a; --paper:#f8f3e6; --paper2:#e9dfc6; --accent:#b8402f; --u:3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#e8e4da;font-family:'VT323',ui-monospace,monospace;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;padding:8px}
+#screen{position:relative;overflow:hidden;background:#000;border-radius:calc(var(--u)*2px);box-shadow:0 0 0 calc(var(--u)*1px) #2c2c40,0 10px 40px rgba(0,0,0,.6);font-size:calc(var(--u)*7px);line-height:1.05}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hidden{display:none!important}
+.hl{color:var(--accent)}
+#hint{font-size:16px;color:#8c88a0;text-align:center;max-width:100%}
+#hint b{color:#cfc8e8;font-weight:normal}
+
+/* dialog */
+#dialog{position:absolute;left:2.5%;right:2.5%;bottom:3%;min-height:27%;background:var(--paper);color:var(--ink);border:calc(var(--u)*1px) solid var(--ink);box-shadow:inset 0 0 0 calc(var(--u)*1px) var(--paper2);border-radius:calc(var(--u)*2px);padding:calc(var(--u)*4px) calc(var(--u)*7px) calc(var(--u)*5px);z-index:25;cursor:pointer}
+#dname{position:absolute;top:calc(var(--u)*-6px);left:calc(var(--u)*6px);background:var(--ink);color:var(--paper);padding:0 calc(var(--u)*3px);border-radius:calc(var(--u)*1px);font-size:.9em}
+#dtext{white-space:pre-wrap}
+#dnext{position:absolute;right:calc(var(--u)*5px);bottom:calc(var(--u)*2px);animation:bob .6s steps(2) infinite;font-size:.8em}
+@keyframes bob{50%{transform:translateY(calc(var(--u)*1px))}}
+#dchoices{margin-top:calc(var(--u)*2px)}
+#dchoices .opt{padding:calc(var(--u)*.6px) 0 calc(var(--u)*.6px) 1.1em;position:relative;cursor:pointer}
+#dchoices .opt.sel::before{content:'';position:absolute;left:.2em;top:.35em;border-left:.45em solid var(--accent);border-top:.3em solid transparent;border-bottom:.3em solid transparent}
+#dchoices .opt.sel{color:var(--accent)}
+#dchoices.small{font-size:.86em}
+#dchoices.small .opt{padding-top:calc(var(--u)*1px);padding-bottom:calc(var(--u)*1px)}
+.sw{display:inline-block;width:1.4em;height:.8em;border:calc(var(--u)*.5px) solid var(--ink);vertical-align:middle;margin-right:.3em}
+
+/* banner */
+#banner{position:absolute;left:3%;top:4%;background:var(--paper);color:var(--ink);border:calc(var(--u)*1px) solid var(--ink);border-radius:calc(var(--u)*2px);padding:calc(var(--u)*2px) calc(var(--u)*5px);z-index:12;transition:transform .35s, opacity .35s;transform:translateY(-160%);opacity:0}
+#banner.show{transform:none;opacity:1}
+#banner .t{font-family:'Pixelify Sans',monospace;font-size:1em;font-weight:700;letter-spacing:.04em}
+#banner .s{font-size:.8em;opacity:.75}
+#stampbar{position:absolute;right:2.5%;top:4%;z-index:11;display:flex;gap:calc(var(--u)*1.5px);opacity:.9}
+#stampbar svg{width:calc(var(--u)*9px);height:calc(var(--u)*9px)}
+
+/* battle */
+#battle{position:absolute;inset:0;z-index:13;overflow:hidden}
+#battle .plat{position:absolute;border-radius:50%;background:rgba(0,0,0,.22)}
+#mythBox{position:absolute;right:10%;top:4%;width:25%;aspect-ratio:1;animation:float 2.4s ease-in-out infinite}
+#mythCv{width:100%;height:100%;image-rendering:pixelated}
+@keyframes float{50%{transform:translateY(calc(var(--u)*-3px))}}
+#mythBox.hit{animation:shake .4s steps(4)}
+#mythBox.gone{transition:opacity 1s, filter 1s;opacity:0;filter:blur(4px)}
+@keyframes shake{0%{transform:translateX(0);filter:brightness(3)}25%{transform:translateX(calc(var(--u)*-4px))}50%{transform:translateX(calc(var(--u)*4px));filter:brightness(3)}75%{transform:translateX(calc(var(--u)*-2px))}100%{transform:none}}
+#playerBox{position:absolute;left:11%;top:33%;width:19%;aspect-ratio:1}
+#playerBox.hurt{animation:shake .4s steps(4)}
+#pCv{width:100%;height:100%;image-rendering:pixelated}
+.binfo{position:absolute;background:var(--paper);color:var(--ink);border:calc(var(--u)*1px) solid var(--ink);border-radius:calc(var(--u)*2px);padding:calc(var(--u)*2px) calc(var(--u)*4px);min-width:36%}
+.binfo .n{font-family:'Pixelify Sans',monospace;font-weight:700;font-size:.85em;letter-spacing:.03em}
+.binfo .l{font-size:.7em;opacity:.7}
+.bar{height:calc(var(--u)*3px);background:#d8cfb8;border:calc(var(--u)*.6px) solid var(--ink);margin:calc(var(--u)*1px) 0;border-radius:calc(var(--u)*1px);overflow:hidden}
+.bar>div{height:100%;background:#9a5ad6;transition:width .6s}
+#mythInfo{left:4%;top:7%}
+#pInfo{right:5%;top:47%}
+.hearts{display:flex;gap:calc(var(--u)*1.5px);margin:calc(var(--u)*1px) 0}
+.heart{width:calc(var(--u)*7px);height:calc(var(--u)*6px);fill:#d9534f}
+.heart.off{fill:#cfc6b0}
+
+/* journal */
+#journal{position:absolute;inset:3%;z-index:30;background:var(--paper);color:var(--ink);border:calc(var(--u)*1px) solid var(--ink);border-radius:calc(var(--u)*2px);box-shadow:inset 0 0 0 calc(var(--u)*1px) var(--paper2),0 0 0 9999px rgba(0,0,0,.45);display:flex;flex-direction:column}
+#jhead{display:flex;align-items:center;gap:.5em;padding:calc(var(--u)*3px) calc(var(--u)*5px) 0;border-bottom:calc(var(--u)*.6px) solid var(--ink);flex-wrap:wrap}
+#jhead .ttl{font-family:'Pixelify Sans',monospace;font-weight:700;font-size:.95em;margin-right:auto}
+.jtab{cursor:pointer;padding:0 .45em;border:calc(var(--u)*.6px) solid var(--ink);border-bottom:none;border-radius:calc(var(--u)*1.5px) calc(var(--u)*1.5px) 0 0;background:var(--paper2);font-size:.85em}
+.jtab.on{background:var(--ink);color:var(--paper)}
+#jclose{cursor:pointer;font-size:.85em;padding:0 .4em}
+#jbody{flex:1;overflow-y:auto;padding:calc(var(--u)*3px) calc(var(--u)*6px) calc(var(--u)*6px);font-size:.82em;line-height:1.12;user-select:text;-webkit-user-select:text}
+#jbody h2{font-family:'Pixelify Sans',monospace;font-size:1.08em;margin:.8em 0 .15em;border-bottom:calc(var(--u)*.4px) dashed #a99f86}
+#jbody h2:first-child{margin-top:.2em}
+#jbody .place{opacity:.7;font-size:.92em;margin-bottom:.3em}
+#jbody .note{margin:.35em 0 .5em;padding-left:.6em;border-left:calc(var(--u)*1px) solid #c9bfa6}
+#jbody .note b{color:var(--accent);font-weight:normal}
+#jbody .note p{margin:.1em 0}
+#jbody .cite{opacity:.72}
+#jbody .locked{opacity:.45}
+#jbody .sum{background:#efe6cf;padding:.35em .6em;margin:.3em 0 .4em;border-radius:calc(var(--u)*1px)}
+#jbody ul{padding-left:1.1em;margin:.2em 0}
+#jbody li{margin:.25em 0;text-indent:-1.5em;padding-left:1.5em;list-style:none}
+#jbody p{margin:.3em 0}
+#jbody .stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;margin:.6em 0}
+#jbody .stamp{text-align:center;font-size:.9em}
+#jbody .stamp svg{width:70%;max-width:calc(var(--u)*30px);height:auto}
+#jfoot{font-size:.7em;opacity:.65;padding:calc(var(--u)*1px) calc(var(--u)*6px) calc(var(--u)*2px);border-top:calc(var(--u)*.4px) solid #c9bfa6}
+
+/* title + overlays */
+#ending{background:rgba(18,18,28,.93)!important}
+#title,#ending{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(18,18,28,.55),rgba(18,18,28,.88));text-align:center;padding:4%}
+#title h1,#ending h1{font-family:'Pixelify Sans',monospace;font-size:2.7em;margin:0;color:#ffe9a8;text-shadow:calc(var(--u)*1px) calc(var(--u)*1px) 0 #8f3a3a,calc(var(--u)*2px) calc(var(--u)*2px) 0 #1b1b2a;letter-spacing:.04em}
+#title .sub,#ending .sub{font-size:1.15em;color:#f8f3e6;margin:.1em 0 1em}
+.menu{display:flex;flex-direction:column;gap:.15em;background:rgba(248,243,230,.95);color:var(--ink);border:calc(var(--u)*1px) solid var(--ink);border-radius:calc(var(--u)*2px);padding:calc(var(--u)*3px) calc(var(--u)*8px);min-width:50%}
+.menu .opt{cursor:pointer;position:relative;padding-left:1em;text-align:left}
+.menu .opt.sel{color:var(--accent)}
+.menu .opt.sel::before{content:'';position:absolute;left:0;top:.33em;border-left:.45em solid var(--accent);border-top:.3em solid transparent;border-bottom:.3em solid transparent}
+#title .foot{position:absolute;bottom:3%;font-size:.7em;color:#b9b4c9;left:0;right:0}
+#ending .txt{max-width:88%;color:#f8f3e6;font-size:.9em;line-height:1.15;margin-bottom:.9em}
+#black{position:absolute;inset:0;background:#000;z-index:22}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50}
+
+/* touch */
+#touch{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;padding:0 10px}
+body.touch #touch{display:flex}
+body.touch #hint{display:none}
+#touch button{font-family:'VT323',monospace;background:#2a2a3d;color:#e8e4da;border:2px solid #444461;border-radius:10px;font-size:22px;touch-action:none}
+#touch button:active,#touch button.on{background:#4a4a6a}
+.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:2px}
+.dpad button{padding:0}
+.dpad [data-b=up]{grid-column:2;grid-row:1}.dpad [data-b=left]{grid-column:1;grid-row:2}.dpad [data-b=right]{grid-column:3;grid-row:2}.dpad [data-b=down]{grid-column:2;grid-row:3}
+.ab{display:flex;gap:12px;align-items:center}
+.ab button{width:62px;height:62px;border-radius:50%!important;font-size:26px!important}
+.ab [data-b=a]{background:#8f3a3a!important;margin-top:-30px}
+.midb{display:flex;flex-direction:column;gap:8px}
+.midb button{font-size:16px!important;padding:6px 10px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="screen">
+    <canvas id="cv"></canvas>
+    <div id="stampbar" class="hidden"></div>
+    <div id="banner"><div class="t"></div><div class="s"></div></div>
+    <div id="battle" class="hidden">
+      <div class="plat" style="right:5%;top:30%;width:38%;height:9%"></div>
+      <div class="plat" style="left:4%;top:54%;width:34%;height:9%"></div>
+      <div id="mythBox"><canvas id="mythCv" width="16" height="16"></canvas></div>
+      <div id="playerBox"><canvas id="pCv" width="16" height="16"></canvas></div>
+      <div class="binfo" id="mythInfo"><div class="n" id="mythName">MYTH</div><div class="bar"><div id="mythHP" style="width:100%"></div></div><div class="l">CERTAINTY</div></div>
+      <div class="binfo" id="pInfo"><div class="n">YOU · FIELD RESEARCHER</div><div class="hearts" id="hearts"></div><div class="l">CURIOSITY</div></div>
+    </div>
+    <div id="black" class="hidden"></div>
+    <div id="dialog" class="hidden"><div id="dname" class="hidden"></div><div id="dtext"></div><div id="dchoices"></div><div id="dnext">&#9660;</div></div>
+    <div id="journal" class="hidden">
+      <div id="jhead"><span class="ttl">FIELD JOURNAL</span><span class="jtab" data-t="0">Notes</span><span class="jtab" data-t="1">Stamps</span><span class="jtab" data-t="2">Sources</span><span class="jtab" data-t="3">Help</span><span id="jclose">[X]</span></div>
+      <div id="jbody"></div>
+      <div id="jfoot">Left/Right: switch tabs &middot; Up/Down: scroll &middot; X or J: close</div>
+    </div>
+    <div id="title" class="hidden">
+      <h1>MYTHS OF MAN</h1>
+      <div class="sub">What makes us human?</div>
+      <div class="menu" id="tmenu"></div>
+      <div class="foot">An anthropology adventure &middot; Arrows/WASD to move &middot; Z / Enter / Space to talk &middot; J for Journal</div>
+    </div>
+    <div id="ending" class="hidden">
+      <h1>THE END?</h1>
+      <div class="sub">What makes us human?</div>
+      <div class="txt">We are similar in a shared set of capacities: to cooperate, to care for one another's children, to love, to imagine, to make meaning, and to make worlds. What sets us apart isn't a set of natural boxes. It's culture, history, and environment: the endless ways people use those shared capacities. Being human is one theme with billions of variations.</div>
+      <div class="menu" id="emenu"></div>
+    </div>
+    <div id="fade"></div>
+  </div>
+  <div id="hint"><b>Arrows/WASD</b> move &middot; <b>Z/Enter/Space</b> talk &amp; advance &middot; <b>X/Esc</b> back &middot; <b>J</b> Field Journal &middot; <b>M</b> sound on/off</div>
+  <div id="touch">
+    <div class="dpad"><button data-b="up">&#9650;</button><button data-b="left">&#9664;</button><button data-b="right">&#9654;</button><button data-b="down">&#9660;</button></div>
+    <div class="midb"><button data-b="start">JOURNAL</button><button data-b="mute">SOUND</button></div>
+    <div class="ab"><button data-b="b">B</button><button data-b="a">A</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   MYTHS OF MAN: What Makes Us Human?
+   A small retro top-down adventure. Everything is drawn in code.
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const TILE = 16, VW = 15, VH = 11, SW = VW * TILE, SH = VH * TILE;
+const cv = $('#cv'); cv.width = SW; cv.height = SH;
+const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+const SAVE_KEY = 'fieldnotes-save-v1';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+/* ---------------- palette ---------------- */
+const P = {
+  ink:'#1b1b2a', grass:'#86c06c', grassD:'#5f9d4f', grassL:'#a8da8c', path:'#e6cf98', pathD:'#cbb07a',
+  water:'#4f8fd8', waterL:'#9fd0f5', waterD:'#3d73bd', treeD:'#2f6e3e', tree:'#3f8a4c', treeL:'#66b268', trunk:'#7a4b2a',
+  roof:'#c4564e', roofD:'#8f3a3a', wall:'#f1e7d0', wallD:'#c9b994', door:'#6b4226', doorL:'#8b5a36', glass:'#9fd3f0',
+  wood:'#b07a46', woodD:'#7d532d', rock:'#a29c93', rockD:'#6c6760', rockL:'#cdc8bf',
+  cave:'#9c8670', caveD:'#84705c', caveW:'#4b3d33', caveWL:'#66543f', dirt:'#b9875a', dirtD:'#94683f', bone:'#f1e9d4',
+  sand:'#efd9a0', sandD:'#d8bd7c', snow:'#eef4fb', snowD:'#cfdbeb', ice:'#a9d4ee', iceD:'#77abd3',
+  metal:'#a4aebd', metalD:'#7c8697', metalL:'#c8d0dc', stone:'#dad3c3', stoneD:'#b8af9c',
+  red:'#d9534f', yellow:'#f2c94c', white:'#ffffff', hide:'#c99c6c', hideD:'#93683f', fire:'#f28c28', fireL:'#ffd35a',
+  rug:'#a8423b', rugL:'#d9a441', plank:'#c79a63', plankD:'#a37746', sprout:'#5faa48'
+};
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
+  return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(b)).toString(16).slice(1);
+}
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function hash(x, y) { let h = Math.imul(x + 7, 374761393) ^ Math.imul(y + 13, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; }
+
+/* ---------------- tiles ---------------- */
+// ground tiles are full; object tiles draw a ground first
+const GROUND = new Set(['.', 'c', 'n', 'p', 'w', 's', 'm', 'x', '=', ',', 'f', 'k', 'u', 'E', 'X', 'P']);
+const SOLID = new Set(['#', 'R', 'H', 'O', 'S', 'F', 'r', 'W', 'o', 'B', 'h', 'T', 'M', 'Y', 'K', 'L', 'X', 'N', 'Q', 'A', 'g', '~']);
+const ANIM = new Set(['~', 'h']);
+const OBJ_GROUND = { Q:'m', A:'m', L:'w', i:'n', P:'m' };
+
+function drawTileInto(g, ch, ground, v, f) {
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const r = rng(v * 977 + ch.charCodeAt(0) * 31 + 5);
+  const ri = n => Math.floor(r() * n);
+  if (!GROUND.has(ch) && !['R','H','O','D','W','B','K','~'].includes(ch)) drawTileInto(g, OBJ_GROUND[ch] || ground, ground, v, 0);
+  switch (ch) {
+    case '.': R(0,0,16,16,P.grass); for (let i=0;i<3;i++){const x=ri(14),y=ri(13);R(x,y,1,2,P.grassD);R(x+2,y+1,1,1,P.grassD);} if(v===2)R(ri(14),ri(14),1,1,P.grassL); break;
+    case ',': R(0,0,16,16,P.grass); for (const y of [1,8]) for (const x of [1,6,11]) { const o = y===8?2:0; R(x+o,y+2,1,4,P.grassD); R(x+o+1,y+1,1,5,P.tree); R(x+o+2,y+2,1,4,P.grassD); R(x+o+1,y,1,1,P.grassL);} break;
+    case 'f': R(0,0,16,16,P.grass); { const cols=[P.red,P.yellow,P.white,'#e48ad0']; for(let i=0;i<3;i++){const x=1+ri(12),y=2+ri(11),c=cols[(v+i)%4];R(x,y,3,1,c);R(x+1,y-1,1,3,c);R(x+1,y,1,1,i%2?P.yellow:P.white);R(x+1,y+2,1,2,P.grassD);} } break;
+    case '=': R(0,0,16,16,P.path); for(let i=0;i<3;i++)R(ri(15),ri(15),2,1,P.pathD); break;
+    case 'p': R(0,0,16,16,P.stone); R(0,7,16,1,P.stoneD); R(0,15,16,1,P.stoneD); R(7,0,1,7,P.stoneD); R(15,0,1,7,P.stoneD); R(3,8,1,7,P.stoneD); R(11,8,1,7,P.stoneD); break;
+    case 'c': R(0,0,16,16,P.cave); for(let i=0;i<4;i++)R(ri(15),ri(15),1,1,P.caveD); R(ri(14),ri(15),2,1,P.caveD); break;
+    case 'n': R(0,0,16,16,P.snow); for(let i=0;i<3;i++)R(ri(15),ri(15),2,1,P.snowD); break;
+    case 's': R(0,0,16,16,P.sand); for(let i=0;i<4;i++)R(ri(15),ri(15),1,1,P.sandD); break;
+    case 'w': R(0,0,16,16,P.plank); for (const y of [3,7,11,15]) R(0,y,16,1,P.plankD); R(5,0,1,3,P.plankD); R(11,4,1,3,P.plankD); R(2,8,1,3,P.plankD); R(9,12,1,3,P.plankD); break;
+    case 'm': R(0,0,16,16,P.metal); R(0,0,16,1,P.metalL); R(0,0,1,16,P.metalL); R(15,0,1,16,P.metalD); R(0,15,16,1,P.metalD); for (const [a,b] of [[2,2],[13,2],[2,13],[13,13]]) R(a,b,1,1,P.metalD); break;
+    case 'x': R(0,0,16,16,P.dirt); for(let i=0;i<4;i++)R(ri(15),ri(15),1,1,P.dirtD); R(0,0,16,1,'#eadfc4'); R(0,0,1,16,'#eadfc4'); break;
+    case 'k': R(0,0,16,16,P.dirt); for (const y of [2,7,12]) { R(0,y+2,16,1,P.dirtD); for (const x of [2,7,12]) { R(x,y,1,2,P.sprout); R(x-1,y,1,1,P.sprout); R(x+1,y-1,1,1,P.sprout);} } break;
+    case 'u': R(0,0,16,16,P.rug); R(1,1,14,14,shade(P.rug,.08)); R(6,6,4,4,P.rugL); R(7,3,2,2,P.rugL); R(7,11,2,2,P.rugL); break;
+    case 'E': R(0,0,16,16,P.plank); R(2,3,12,10,'#6f8350'); R(3,4,10,8,'#93a86b'); break;
+    case 'X': R(0,0,16,16,P.ink); break;
+    case 'i': R(1,5,14,7,P.ice); R(2,4,12,9,P.ice); R(4,5,5,1,'#e0f2fd'); R(8,8,4,1,P.iceD); R(6,9,2,1,P.iceD); break;
+    case 'P': R(0,0,16,16,'#5d6470'); R(1,1,14,14,'#6b7380'); R(2,2,12,1,P.yellow); R(2,13,12,1,P.yellow); R(2,2,1,12,P.yellow); R(13,2,1,12,P.yellow); break;
+    case '~': R(0,0,16,16,P.water); { const o=f*3; R((2+o)%16,3,5,1,P.waterL); R((10+o)%16,8,4,1,P.waterL); R((5+o)%16,13,4,1,P.waterL); R(0,15,16,1,P.waterD);} break;
+    case '#': R(7,11,3,4,P.trunk); R(3,1,10,1,P.treeD); R(2,2,12,8,P.treeD); R(1,4,14,5,P.treeD); R(3,10,10,1,P.treeD); R(3,2,10,7,P.tree); R(2,4,12,4,P.tree); R(4,3,4,3,P.treeL); R(3,5,2,2,P.treeL); R(6,14,6,1,'rgba(0,0,0,.18)'); break;
+    case 'N': R(7,12,2,3,P.trunk); R(6,1,4,3,P.treeD); R(4,4,8,3,P.treeD); R(3,7,10,3,P.treeD); R(2,10,12,2,P.treeD); R(6,1,4,1,P.snow); R(4,4,3,1,P.snow); R(9,4,3,1,P.snow); R(3,7,3,1,P.snow); R(10,7,3,1,P.snow); R(2,10,3,1,P.snow); R(11,10,3,1,P.snow); break;
+    case 'R': R(0,0,16,16,P.roof); for (const y of [3,7,11,15]) R(0,y,16,1,P.roofD); R((v*3)%14,1,1,2,P.roofD); R((v*5+6)%14,9,1,2,P.roofD); break;
+    case 'H': R(0,0,16,16,P.wall); R(0,15,16,1,P.wallD); R(0,0,16,1,P.wallD); R(7,1,1,14,shade(P.wall,-.04)); break;
+    case 'O': R(0,0,16,16,P.wall); R(0,15,16,1,P.wallD); R(0,0,16,1,P.wallD); R(3,4,10,8,P.ink); R(4,5,8,6,P.glass); R(7,5,1,6,P.ink); R(4,7,8,1,P.ink); R(5,6,2,1,P.white); break;
+    case 'D': R(0,0,16,16,P.wall); R(0,0,16,1,P.wallD); R(3,3,10,13,P.ink); R(4,4,8,12,P.door); R(5,5,6,10,P.doorL); R(10,10,1,1,P.yellow); break;
+    case 'S': R(7,9,2,6,P.trunk); R(2,3,12,7,P.woodD); R(3,4,10,5,P.wood); R(4,5,8,1,P.woodD); R(4,7,6,1,P.woodD); break;
+    case 'F': R(0,5,16,2,P.wood); R(0,10,16,2,P.wood); R(2,3,2,11,P.woodD); R(12,3,2,11,P.woodD); break;
+    case 'r': case 'o': R(3,5,10,9,P.rockD); R(2,7,12,6,P.rockD); R(4,6,8,6,P.rock); R(3,8,10,3,P.rock); R(5,6,3,2,P.rockL); R(3,14,10,1,'rgba(0,0,0,.18)'); break;
+    case 'W': R(0,0,16,16,P.caveW); R(1,1,6,4,P.caveWL); R(9,2,6,5,P.caveWL); R(2,8,6,5,P.caveWL); R(10,10,5,4,P.caveWL); R(1,1,6,1,shade(P.caveWL,.15)); R(9,2,6,1,shade(P.caveWL,.15)); break;
+    case 'B': drawTileInto(g,'x',ground,v,0); R(3,8,10,2,P.bone); R(2,7,2,2,P.bone); R(2,10,2,2,P.bone); R(12,7,2,2,P.bone); R(12,10,2,2,P.bone); R(5,2,6,5,P.bone); R(6,4,1,1,P.ink); R(9,4,1,1,P.ink); R(6,6,4,1,P.dirtD); break;
+    case 'h': R(2,11,12,4,P.rockD); R(3,11,10,2,P.rock); if (f===0){R(5,4,6,7,P.fire);R(6,2,2,3,P.fire);R(9,3,2,2,P.fire);R(7,6,3,4,P.fireL);} else {R(5,5,6,6,P.fire);R(7,2,2,4,P.fire);R(4,3,2,2,P.fire);R(6,7,3,3,P.fireL);} break;
+    case 'T': for (let y=2;y<15;y++){ const h=Math.round((y-2)*0.55); R(8-h-1,y,2*h+2,1,P.hideD); R(8-h,y,2*h,1,P.hide);} R(7,9,2,6,P.hideD); R(7,1,2,2,P.woodD); break;
+    case 'M': R(2,4,1,11,P.woodD); R(13,4,1,11,P.woodD); R(0,1,16,5,P.white); for (const x of [0,4,8,12]) R(x,1,2,5,P.red); R(0,6,16,1,'rgba(0,0,0,.25)'); R(1,10,14,5,P.wood); R(1,10,14,1,shade(P.wood,.2)); R(3,8,3,2,'#e07b39'); R(8,8,3,2,'#7bbf4a'); R(12,8,2,2,'#c94f7c'); break;
+    case 'Y': R(1,2,14,13,'#6e7787'); R(1,2,14,1,'#8b94a3'); R(2,3,12,6,'#2b3240'); R(3,4,6,1,'#7cf2a0'); R(3,6,4,1,v%2?'#f27c7c':'#7cf2a0'); R(2,10,3,3,P.yellow); R(6,10,3,3,P.red); R(10,10,3,3,'#7cc0f2'); R(1,15,14,1,P.ink); break;
+    case 'K': R(0,0,16,16,P.woodD); R(1,1,14,6,'#5a3b22'); R(1,9,14,6,'#5a3b22'); { const bc=['#c0504d','#4f7cc0','#58a05a','#e0b040','#8a5ab0']; let x=1; while(x<14){const w=1+ri(2),h=4+ri(2);R(x,7-h,w,h,bc[ri(5)]);x+=w;} x=1; while(x<14){const w=1+ri(2),h=4+ri(2);R(x,15-h,w,h,bc[ri(5)]);x+=w;} } break;
+    case 'L': R(1,4,14,8,P.woodD); R(1,4,14,6,P.wood); R(2,12,2,3,P.woodD); R(12,12,2,3,P.woodD); R(3,5,4,3,P.white); R(9,6,3,2,'#e8d27a'); R(4,6,2,1,'#9a9a9a'); break;
+    case 'Q': R(5,3,6,11,P.white); R(5,3,1,11,'#d7dde6'); R(6,1,4,2,P.red); R(7,0,2,1,P.red); R(7,5,2,2,P.ink); R(7,5,1,1,'#7cc0f2'); R(3,10,2,4,P.red); R(11,10,2,4,P.red); R(6,14,4,2,'#8a92a0'); break;
+    case 'A': R(7,4,2,11,P.metalD); R(5,14,6,2,P.metalD); R(3,2,10,3,'#d0d6df'); R(5,1,6,1,'#d0d6df'); R(7,0,2,2,P.red); break;
+    case 'g': R(5,2,6,12,P.rockD); R(6,3,4,10,P.rock); R(7,5,2,1,P.rockD); R(7,8,2,1,P.rockD); R(4,14,8,1,'rgba(0,0,0,.2)'); break;
+  }
+}
+const tileCache = new Map();
+function tileImg(ch, ground, v, f) {
+  if (!ANIM.has(ch)) f = 0;
+  const key = ch + ground + v + f;
+  let c = tileCache.get(key);
+  if (!c) { c = mk(16, 16); drawTileInto(c.getContext('2d'), ch, ground, v, f); tileCache.set(key, c); }
+  return c;
+}
+
+/* ---------------- sprites ---------------- */
+function outlined(drawFn) {
+  const raw = mk(16, 16); drawFn(raw.getContext('2d'));
+  const sil = mk(16, 16), sg = sil.getContext('2d'); sg.drawImage(raw, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = P.ink; sg.fillRect(0, 0, 16, 16);
+  const out = mk(16, 16), og = out.getContext('2d');
+  for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) og.drawImage(sil, dx, dy);
+  og.drawImage(raw, 0, 0); return out;
+}
+function flipH(c) { const o = mk(c.width, c.height), g = o.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return o; }
+
+function drawPerson(g, dir, fr, L) {
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const { skin, hair, shirt, pants } = L, st = L.style || 'short', hat = L.hat || '#3d6fb5';
+  const shoe = '#3a2a22', ink = P.ink, sD = shade(shirt, -0.2), hD = shade(hat, -0.25);
+  // legs
+  if (dir === 'left') {
+    if (fr === 0) { R(6,12,4,2,pants); R(5,14,4,1,shoe); }
+    else { R(5,12,2,2,pants); R(9,12,2,2,pants); R(4,14,2,1,shoe); R(9,14,2,1,shoe); }
+  } else {
+    if (fr === 0) { R(5,12,3,2,pants); R(8,12,3,2,pants); R(5,14,2,1,shoe); R(9,14,2,1,shoe); }
+    else if (fr === 1) { R(5,12,3,1,pants); R(8,12,3,2,pants); R(5,13,2,1,shoe); R(9,14,2,1,shoe); }
+    else { R(5,12,3,2,pants); R(8,12,3,1,pants); R(5,14,2,1,shoe); R(9,13,2,1,shoe); }
+  }
+  // body
+  R(5,8,6,4,shirt);
+  if (dir === 'left') { const ax = fr === 0 ? 7 : 6; R(ax,8,2,3,sD); R(ax,11,2,1,skin); }
+  else { R(4,8,1,3,shirt); R(11,8,1,3,shirt); R(4,11,1,1,skin); R(11,11,1,1,skin); if (dir === 'down') R(7,8,2,1,sD); }
+  // head
+  R(5,2,6,1,skin); R(4,3,8,4,skin); R(5,7,6,1,skin);
+  if (dir === 'left') R(3,5,1,1,skin);
+  // hair
+  if (dir === 'down') {
+    if (st === 'curly') { R(5,0,6,1,hair); R(3,1,10,3,hair); R(3,4,2,3,hair); R(11,4,2,3,hair); }
+    else if (st === 'cap') { R(4,1,8,2,hat); R(3,3,10,1,hD); R(4,4,1,1,hair); R(11,4,1,1,hair); }
+    else if (st === 'bald') { R(4,4,1,2,hair); R(11,4,1,2,hair); }
+    else { R(5,1,6,1,hair); R(4,2,8,2,hair); R(4,4,1,1,hair); R(11,4,1,1,hair);
+      if (st === 'long') { R(3,3,1,6,hair); R(12,3,1,6,hair); R(4,4,1,4,hair); R(11,4,1,4,hair); }
+      if (st === 'bun') R(6,0,4,1,hair); }
+  } else if (dir === 'up') {
+    if (st === 'curly') { R(5,0,6,1,hair); R(3,1,10,7,hair); }
+    else if (st === 'cap') { R(4,1,8,3,hat); R(4,4,8,3,hair); }
+    else if (st === 'bald') { R(4,5,8,1,hair); }
+    else { R(5,1,6,1,hair); R(4,2,8,5,hair);
+      if (st === 'long') { R(3,3,1,6,hair); R(12,3,1,6,hair); R(5,7,6,3,hair); }
+      if (st === 'bun') { R(6,0,4,2,shade(hair,-.15)); } }
+  } else { // left
+    if (st === 'curly') { R(5,0,6,1,hair); R(3,1,10,3,hair); R(8,4,5,3,hair); }
+    else if (st === 'cap') { R(4,1,8,2,hat); R(2,3,5,1,hD); R(7,3,5,1,hat); R(9,4,3,2,hair); }
+    else if (st === 'bald') { R(9,4,3,2,hair); }
+    else { R(5,1,6,1,hair); R(4,2,8,2,hair); R(8,4,4,2,hair); R(10,6,2,1,hair);
+      if (st === 'long') { R(9,4,3,5,hair); R(12,3,1,6,hair); }
+      if (st === 'bun') R(10,0,3,2,hair); }
+  }
+  // eyes
+  if (dir === 'down') { R(6,4,1,2,ink); R(9,4,1,2,ink); }
+  else if (dir === 'left') R(5,4,1,2,ink);
+  if (L.glasses && dir !== 'up') { if (dir === 'down') { R(5,4,3,1,ink); R(8,4,3,1,ink);} else R(4,4,3,1,ink); }
+}
+function drawChimp(g) {
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const b = '#4a3426', f = '#caa27c';
+  R(4,9,8,5,b); R(3,9,1,5,b); R(12,9,1,5,b); R(3,14,2,1,f); R(11,14,2,1,f); R(5,14,2,1,f); R(9,14,2,1,f);
+  R(5,2,6,1,b); R(4,3,8,6,b); R(3,5,1,2,f); R(12,5,1,2,f); R(5,5,6,4,f); R(6,4,4,1,f);
+  R(6,5,1,1,P.ink); R(9,5,1,1,P.ink); R(7,7,2,1,shade(f,-.3)); R(6,8,4,1,shade(f,-.15));
+}
+const spriteCache = new Map();
+function personSprite(L, dir, fr) {
+  const key = JSON.stringify(L) + dir + fr;
+  let c = spriteCache.get(key);
+  if (!c) {
+    if (L.kind === 'chimp') c = outlined(g => drawChimp(g));
+    else if (dir === 'right') c = flipH(personSprite(L, 'left', fr));
+    else c = outlined(g => drawPerson(g, dir, fr, L));
+    spriteCache.set(key, c);
+  }
+  return c;
+}
+// Myth: a floating specter. Drawn at any integer scale s.
+function drawMyth(g, ox, oy, t, color, s = 1) {
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(ox + x * s, oy + y * s, w * s, h * s); };
+  const light = shade(color, .35), dark = shade(color, -.35);
+  const rows = [[2,6,4],[3,4,8],[4,3,10]]; for (let y = 5; y <= 11; y++) rows.push([y,2,12]);
+  // outline
+  for (const [y, x, w] of rows) R(x - 1, y, w + 2, 1, P.ink);
+  R(5, 1, 6, 1, P.ink);
+  for (const [y, x, w] of rows) R(x, y, w, 1, color);
+  R(4,4,2,1,light); R(3,5,1,3,light);
+  const ph = Math.floor(t * 4) % 2;
+  for (let i = 0; i < 3; i++) { const x = 2 + i * 4 + ph * 2; R(x, 12, 2, 1, color); R(x, 13, 2, 1, P.ink); R(x - 1, 12, 1, 1, P.ink); R(x + 2, 12, 1, 1, P.ink); }
+  R(5,5,2,3,P.white); R(9,5,2,3,P.white); R(6,6,1,1,P.ink); R(10,6,1,1,P.ink);
+  R(6,9,4,1,dark);
+}
+
+/* ---------------- sound ---------------- */
+let AC = null, muted = false;
+function sfx(type) {
+  if (muted) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    const S = { blip:[[1046],.025,.02], select:[[660,990],.05,.04], move:[[520],.03,.03], bump:[[90],.07,.05], note:[[660,880,1320],.09,.05], hit:[[300,160,90],.07,.06], hurt:[[220,140],.12,.06], win:[[523,659,784,1047],.12,.05], warp:[[392,262],.06,.04], stamp:[[523,659,784,659,784,1047],.11,.05] }[type];
+    if (!S) return;
+    const [fs, dur, vol] = S; let t0 = AC.currentTime;
+    fs.forEach((fq, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = fq; g.gain.setValueAtTime(vol, t0 + i * dur); g.gain.exponentialRampToValueAtTime(.0005, t0 + (i + 1) * dur); o.connect(g).connect(AC.destination); o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + .01); });
+  } catch (e) {}
+}
+
+/* =========================================================
+   CONTENT: field notes, sections, sources
+   ========================================================= */
+const NOTES = {
+  ranis: { title:'A Braided Family Tree', text:'Homo sapiens reached Ranis cave in Germany about 45,000 years ago, overlapping with Neanderthals in Europe for thousands of years. Most people with ancestry from outside Africa still carry a small share of Neanderthal DNA. The line around "human" has always been blurrier than we imagine.', cite:'Schulting 2024; Green et al. 2010' },
+  cousins: { title:'Cousins, Not Ancestors', text:'Chimpanzees are our evolutionary cousins, not living snapshots of our ancestors. Both lineages have kept evolving for millions of years since they split, so human behavior has to be understood through our own history of culture and cooperation.', cite:'Fuentes 2018' },
+  camp: { title:'It Takes a Camp', text:'Food processing, mostly by women and children, was as vital to survival as hunting. Humans are "cooperative breeders": mothers raise children with help from grandmothers, siblings and others. Shared care is a core human trait.', cite:'Kramer 2025; Hrdy 2009' },
+  hunter: { title:'Woman the Hunter, Too', text:'Physiology (estrogen supports endurance), archaeology (a 9,000-year-old female hunter buried in the Andes) and ethnography (women hunt in most documented foraging societies) all undo the "Man the Hunter" story.', cite:'Lacy and Ocobock 2024; Haas et al. 2020; Anderson et al. 2023' },
+  boxes: { title:'Variation Without Boxes', text:'Most human genetic variation (around 85%) is found within populations, not between them. Biological anthropologists conclude that "race" does not accurately describe human biological variation. It is a social category with very real social effects.', cite:'Lewontin 1972; AABA 2019' },
+  myths: { title:'Race Is Real, But Not Genetic', text:'Popular myths about race and athletics, IQ and health fall apart under evidence. Athletic success clusters in specific places with specific training and opportunities, and health gaps track racism (stress, unequal care) rather than genes.', cite:'Goodman and Graves 2022' },
+  cline: { title:'A Gradient, Not a Border', text:'Skin color tracks ultraviolet sunlight, balancing protection of folate (darker skin) against vitamin D production (lighter skin). It changes gradually across geography and evolved independently in different places, so it does not mark separate groups.', cite:'Jablonski and Chaplin 2000' },
+  binary: { title:'More Than Two Boxes', text:'Chromosomes, hormones, anatomy and development vary and do not always line up into a strict binary. Fuentes argues that recognizing biological variation in sex is both better science and better for humanity.', cite:'Fuentes 2022' },
+  love: { title:'Same Heart, Different Kiss', text:'Romantic love appears in nearly 90% of the cultures surveyed, so it is close to a human universal. But romantic kissing was found in only 46% of 168 cultures. A shared feeling, expressed in culturally specific ways.', cite:'Jankowiak and Fischer 1992; Jankowiak et al. 2016' },
+  food: { title:'Taste Is Learned', text:'Around 2 billion people eat insects, many as prized foods. Disgust at eating bugs is learned, and was spread partly by colonial attitudes. Every human eats, but what counts as "food" is culture.', cite:'Landhuis 2018; van Huis et al. 2013' },
+  child: { title:'Many Ways to Grow Up', text:'Among Pume foragers and Maya farmers, children spend most of their time in mixed-age groups, watching and teaching each other. Age-graded classrooms run by one adult are a recent, industrial way of raising kids.', cite:'Kramer 2021' },
+  spark: { title:'The Creative Spark', text:'What sets humans apart is not strength or speed but imagination combined with intense collaboration. Every society tells stories, makes art and builds meaning. The capacity is shared; the forms are endlessly different.', cite:'Fuentes 2017' },
+  permafrost: { title:'We All Live on Permafrost', text:'Thawing permafrost is transforming Sakha communities in Siberia. Elders noticed the seasons changing alongside the scientists who were measuring it. Crate argues we need Indigenous and local knowledge together with science to grasp climate change.', cite:'Crate 2021' },
+  phone: { title:'Same Phone, Different Lives', text:'Anthropologists studying smartphones from Kyoto to Milan to Santiago found that people bend the same device to fit very different lives, ages and cultures. For many, the phone is a "transportal home": a place where they live.', cite:'Haapio-Kirk and Murariu 2021; Miller et al. 2021' },
+  space: { title:'Taking Ourselves to the Stars', text:'Humans already reshape Earth so much that some call this era the Anthropocene. Before we terraform Mars, Oman-Reagan argues for an interplanetary environmentalism: asking what we owe other worlds, and any life on them.', cite:'Oman-Reagan 2016' }
+};
+const SECTIONS = [
+  { id:'caves', n:1, title:'Shared Roots', place:'Deep Time Caves', q:'Where do we come from, and what did we inherit?', notes:['ranis','cousins','camp','hunter'], stamp:'Root Stamp', color:'#8e5ad6',
+    sum:'SIMILAR: all living humans share one deep, braided ancestry and a cooperative way of raising children. APART: we are not "just apes," and our past was not "Man the Hunter." Our own history of culture and cooperation shaped us.' },
+  { id:'city', n:2, title:'Boxes That Don\'t Fit', place:'Mirror City', q:'Are the differences we see between people natural categories?', notes:['boxes','myths','cline','binary'], stamp:'Mirror Stamp', color:'#d65a7a',
+    sum:'SIMILAR: humans are a genetically very similar species. APART: our differences are real but continuous. "Race" and rigid sex categories are boxes people built, with real social consequences, not boundaries found in nature.' },
+  { id:'hearth', n:3, title:'Same Hearts, Different Hearths', place:'Hearth Village', q:'What is universal in everyday life, and what is culture?', notes:['love','food','child','spark'], stamp:'Hearth Stamp', color:'#e09a2a',
+    sum:'SIMILAR: love, eating, learning and storytelling show up in every society. APART: each culture expresses them differently, and no culture\'s way is the "natural" default.' },
+  { id:'frontier', n:4, title:'World-Makers', place:'Far Shore Frontier', q:'How do we shape our worlds, and how do they shape us?', notes:['permafrost','phone','space'], stamp:'Horizon Stamp', color:'#2aa6a0',
+    sum:'SIMILAR: all humans depend on, adapt to and reshape their environments and tools. APART: the scale of human world-making, and the responsibility that comes with it, is unique to us.' }
+];
+const INTRO_TEXT = 'What makes us human? What makes us similar, and what sets us apart? You play a new field researcher sent out from the Crossroads Field Station. Each of the four regions around Crossroads explores one part of the answer, and each is haunted by a Myth: a popular idea about human nature that sounds true but falls apart under evidence. By talking with people (archaeologists, biologists, cooks, elders, engineers) you collect field notes based on anthropological research, then use that evidence to dispel each Myth.';
+const SOURCES_CLASS = [
+  'Crate, Susan Alexandra. 2021. "We All Live on Permafrost." <i>SAPIENS</i>, November 2021. https://www.sapiens.org/culture/climate-change-siberia/',
+  'Fuentes, Agust&iacute;n. 2018. "Chimpanzees Can\'t Tell Us Much About Being Human." <i>SAPIENS</i>, July 3, 2018. https://www.sapiens.org/biology/chimpanzees-cant-tell-us-much-about-being-human/',
+  'Fuentes, Agust&iacute;n. 2022. "Biological Science Rejects the Sex Binary, and That\'s Good for Humanity." <i>SAPIENS</i>, May 2022. https://www.sapiens.org/biology/biological-science-rejects-the-sex-binary-and-thats-good-for-humanity/',
+  'Goodman, Alan, and Joseph L. Graves Jr. 2022. "Athletics, IQ, Health: Three Myths of Race." <i>SAPIENS</i>, April 14, 2022. https://www.sapiens.org/biology/athletics-iq-health-myths-of-race/',
+  'Haapio-Kirk, Laura, and Georgiana Murariu. 2021. "How People Actually Use Their Smartphones." <i>SAPIENS</i>, October 28, 2021. https://www.sapiens.org/culture/anthropology-smartphones/',
+  'Jankowiak, William, Justin R. Garcia, and Shelly Volsche. 2016. "The Half of the World That Doesn\'t Make Out." <i>SAPIENS</i>, February 10, 2016. https://www.sapiens.org/culture/is-romantic-kissing-a-human-universal/',
+  'Kramer, Karen L. 2021. "What Industrial Societies Get Wrong About Childhood." <i>SAPIENS</i>, November 2021. https://www.sapiens.org/culture/children-social-learning/',
+  'Kramer, Karen L. 2025. "How Women Shaped Human Evolution Through Food Processing." <i>SAPIENS</i>, July 23, 2025. https://www.sapiens.org/biology/human-evolution-food-processing-women-children/',
+  'Lacy, Sarah A., and Cara Ocobock. 2024. "Dismantling the \'Man the Hunter\' Myth." <i>SAPIENS</i>, January 2024. https://www.sapiens.org/biology/gendered-labor-ancient/',
+  'Landhuis, Esther. 2018. "Why Don\'t More Humans Eat Bugs?" <i>SAPIENS</i>, November 30, 2018. https://www.sapiens.org/culture/eat-bugs/',
+  'Oman-Reagan, Michael P. 2016. "Interplanetary Environmentalism," Parts 1 and 2. <i>SAPIENS</i>. https://www.sapiens.org/culture/alien-microbes-interplanetary-environmentalism/',
+  'Schulting, Rick. 2024. "Excavating the Coexistence of Neanderthals and Modern Humans." <i>SAPIENS</i>, March 5, 2024. https://www.sapiens.org/biology/coexistence-neanderthals-humans/'
+];
+const SOURCES_OUT = [
+  'American Association of Biological Anthropologists (AABA). 2019. "AABA Statement on Race and Racism." https://bioanth.org/about/position-statements/aapa-statement-race-and-racism-2019/',
+  'Anderson, Abigail, Sophia Chilczuk, Kaylie Nelson, Roxanne Ruther, and Cara Wall-Scheffler. 2023. "The Myth of Man the Hunter: Women\'s Contribution to the Hunt across Ethnographic Contexts." <i>PLOS ONE</i> 18 (6): e0287101.',
+  'Fuentes, Agust&iacute;n. 2017. <i>The Creative Spark: How Imagination Made Humans Exceptional</i>. New York: Dutton.',
+  'Green, Richard E., et al. 2010. "A Draft Sequence of the Neandertal Genome." <i>Science</i> 328 (5979): 710&ndash;22.',
+  'Haas, Randall, et al. 2020. "Female Hunters of the Early Americas." <i>Science Advances</i> 6 (45): eabd0310.',
+  'Hrdy, Sarah Blaffer. 2009. <i>Mothers and Others: The Evolutionary Origins of Mutual Understanding</i>. Cambridge, MA: Belknap Press of Harvard University Press.',
+  'Jablonski, Nina G., and George Chaplin. 2000. "The Evolution of Human Skin Coloration." <i>Journal of Human Evolution</i> 39 (1): 57&ndash;106.',
+  'Jankowiak, William R., and Edward F. Fischer. 1992. "A Cross-Cultural Perspective on Romantic Love." <i>Ethnology</i> 31 (2): 149&ndash;55.',
+  'Lewontin, Richard C. 1972. "The Apportionment of Human Diversity." <i>Evolutionary Biology</i> 6: 381&ndash;98.',
+  'Miller, Daniel, et al. 2021. <i>The Global Smartphone: Beyond a Youth Technology</i>. London: UCL Press.',
+  'van Huis, Arnold, et al. 2013. <i>Edible Insects: Future Prospects for Food and Feed Security</i>. FAO Forestry Paper 171. Rome: Food and Agriculture Organization of the United Nations.'
+];
+
+/* ---------------- myths (battles) ---------------- */
+const MYTHS = {
+  m1: { zone:'caves', short:'MAN THE HUNTER', color:'#8e5ad6', bg:['#3a2f2a','#5b4b3e','#7a6553'],
+    intro:['I AM THE MYTH OF *MAN THE HUNTER*!', 'Men hunted. Women waited at camp. THAT is how humans evolved! Everybody knows it!'],
+    win:['The Myth of MAN THE HUNTER crumbles into cave dust...', 'Humans share one braided family tree, and everyone in the camp, women and children included, helped make us who we are.'],
+    rounds:[
+      { claim:'Men hunted, women stayed home and gathered. That\'s just how humans evolved!', opts:[
+        { k:'strong', t:'Women hunted in about 79% of the 63 foraging societies studied (Anderson et al. 2023).', fb:'Ethnographic data show women\'s hunting is common, not rare.' },
+        { k:'weak', t:'Some women today really enjoy hunting.', fb:'True, but modern examples aren\'t evidence about our evolutionary past.' },
+        { k:'wrong', t:'Men are usually taller, so they must have been the hunters.', fb:'Height doesn\'t tell us who hunted. That kind of guess is exactly what the myth feeds on.' } ] },
+      { claim:'Women\'s bodies just weren\'t built for the chase!', opts:[
+        { k:'strong', t:'Estrogen helps bodies burn fat and resist fatigue, which is ideal for endurance hunting (Lacy and Ocobock 2024).', fb:'Physiology suggests women may be especially suited to long, endurance-style hunts.' },
+        { k:'weak', t:'Anyone can get fit with enough training.', fb:'Sort of true, but it doesn\'t answer the claim about evolved bodies.' },
+        { k:'wrong', t:'Right, that\'s why women evolved to stay near camp.', fb:'That repeats the myth instead of testing it!' } ] },
+      { claim:'HAH! You have no evidence from the deep past!', opts:[
+        { k:'strong', t:'A 9,000-year-old woman in the Andes was buried with a big-game hunting toolkit (Haas et al. 2020).', fb:'Direct archaeological evidence! The myth staggers.' },
+        { k:'weak', t:'Ancient cave paintings show lots of animals.', fb:'They do, but paintings of animals don\'t tell us who hunted them.' },
+        { k:'wrong', t:'You\'re right. We can never know anything about the past.', fb:'Archaeology exists for exactly this. Burials, tools and bones are evidence.' } ] } ] },
+  m2: { zone:'city', short:'BIOLOGICAL RACE', color:'#d65a7a', bg:['#c9d6e6','#b7c2cf','#9aa3ad'],
+    intro:['I AM THE MYTH OF *BIOLOGICAL RACE*!', 'Humans come in a few separate, natural types! You can see it with your own eyes!'],
+    win:['The Myth\'s mirrors shatter into a thousand reflections. All different. All human.', 'Human variation is real, but it is continuous. The boxes were built by people, and people can take them apart.'],
+    rounds:[
+      { claim:'Humans come in a few separate biological races. Simple!', opts:[
+        { k:'strong', t:'About 85% of human genetic variation is found within populations, not between them (Lewontin 1972).', fb:'Most variation lies inside any group, not between "races."' },
+        { k:'weak', t:'Everybody is unique in their own way.', fb:'A nice thought, but it isn\'t evidence about human genetics.' },
+        { k:'wrong', t:'You can tell races apart just by looking.', fb:'Looks reflect a few visible traits shaped by environment, a tiny slice of our biology.' } ] },
+      { claim:'Then explain why certain "races" win certain sports!', opts:[
+        { k:'strong', t:'Success clusters in specific regions with altitude, training and opportunity, not whole "races" (Goodman and Graves 2022).', fb:'Local conditions and history explain more than racial labels.' },
+        { k:'weak', t:'Sports are mostly luck.', fb:'Luck matters, but this dodges the claim.' },
+        { k:'wrong', t:'It must be in their genes.', fb:'That\'s the myth talking. No "race gene" for speed has ever been found.' } ] },
+      { claim:'Skin color sorts people into clear, separate groups!', opts:[
+        { k:'strong', t:'Skin color changes gradually with UV sunlight (a cline, not a border) and evolved separately in different places (Jablonski and Chaplin 2000).', fb:'Skin color maps sunlight, not separate groups.' },
+        { k:'weak', t:'Skin is only the surface.', fb:'True in spirit, but it doesn\'t explain how skin color actually varies.' },
+        { k:'wrong', t:'There are exactly five skin colors.', fb:'Skin tone varies continuously. Any number of "types" is an arbitrary line.' } ] } ] },
+  m3: { zone:'hearth', short:'MY WAY IS NORMAL', color:'#e09a2a', bg:['#f3c98b','#d79a63','#a8744a'],
+    intro:['I AM THE MYTH OF *MY WAY IS NORMAL*!', 'The way MY people do things is natural. Everyone else is just doing it wrong!', '(Anthropologists have a name for this attitude: ethnocentrism.)'],
+    win:['The Myth shrinks, startled to discover it was only one way among many.', 'Love, hunger, learning and imagination are shared, and each takes endlessly different forms. Different isn\'t wrong.'],
+    rounds:[
+      { claim:'Kissing is natural. EVERY human does it!', opts:[
+        { k:'strong', t:'Romantic kissing was found in only 46% of 168 cultures studied (Jankowiak et al. 2016).', fb:'Love is near-universal, but kissing is cultural.' },
+        { k:'weak', t:'Some people just don\'t like kissing.', fb:'Individual taste isn\'t the same thing as a cultural pattern.' },
+        { k:'wrong', t:'Cultures without kissing just haven\'t discovered it yet.', fb:'That assumes one culture is "ahead" of the others. Classic ethnocentrism!' } ] },
+      { claim:'Eating bugs is disgusting! Only desperate people do it!', opts:[
+        { k:'strong', t:'About 2 billion people eat insects, often as prized foods. Disgust is learned (van Huis et al. 2013; Landhuis 2018).', fb:'What counts as food is shaped by culture and history.' },
+        { k:'weak', t:'Bugs have a lot of protein.', fb:'True, but the myth\'s claim is about who eats them and why.' },
+        { k:'wrong', t:'Disgust is instinct, so everyone must feel it.', fb:'Disgust toward specific foods is learned, and it differs across cultures.' } ] },
+      { claim:'Kids should learn in classrooms sorted by age. It\'s ALWAYS been that way!', opts:[
+        { k:'strong', t:'In Pume and Maya communities, kids mostly learn in mixed-age groups, teaching each other (Kramer 2021).', fb:'Age-graded schooling is a recent, industrial invention.' },
+        { k:'weak', t:'School can be pretty boring.', fb:'Relatable, but not evidence.' },
+        { k:'wrong', t:'Kids can only really learn from adults.', fb:'Kids learn a huge amount from each other, especially in mixed-age groups.' } ] } ] },
+  m4: { zone:'frontier', short:'HUMANS APART', color:'#2aa6a0', bg:['#0f1b33','#1d2f52','#33507a'],
+    intro:['I AM THE MYTH OF *HUMANS APART*!', 'Humans stand APART from nature, and our technology makes us all the same. We can do whatever we want, on Earth or on Mars!'],
+    win:['The Myth melts like spring ice.', 'Humans are world-makers, but we are part of the worlds we make. How we choose to make them is up to us.'],
+    rounds:[
+      { claim:'Climate change is a job for lab scientists. Local knowledge doesn\'t matter!', opts:[
+        { k:'strong', t:'Sakha elders noticed the seasons changing alongside scientists\' data. Crate argues we need both (Crate 2021).', fb:'Indigenous and scientific knowledge together show the full picture.' },
+        { k:'weak', t:'The weather changes all the time anyway.', fb:'Weather isn\'t climate, and this doesn\'t answer the claim.' },
+        { k:'wrong', t:'Only lab data counts as real knowledge.', fb:'Long-term observation by people who live on the land is knowledge too.' } ] },
+      { claim:'Technology makes all humans the same!', opts:[
+        { k:'strong', t:'From Kyoto to Santiago, people adapt smartphones to their own lives and cultures (Haapio-Kirk and Murariu 2021; Miller et al. 2021).', fb:'Same device, different lives.' },
+        { k:'weak', t:'Phones come in lots of different colors.', fb:'Ha. True, but only cosmetic.' },
+        { k:'wrong', t:'Everyone uses their phone in exactly the same way.', fb:'Ethnographers found the opposite. Use varies with age, place and culture.' } ] },
+      { claim:'Space is EMPTY! Humans can do whatever we want out there!', opts:[
+        { k:'strong', t:'Anthropologists call for an interplanetary environmentalism: asking what we owe other worlds before we remake them (Oman-Reagan 2016).', fb:'Our values, and our responsibilities, travel with us.' },
+        { k:'weak', t:'Space is really, really big.', fb:'It is. That\'s not an argument, though.' },
+        { k:'wrong', t:'Mars is just rocks, so ethics don\'t apply there.', fb:'Our values travel with us, and Mars might even hold microbial life.' } ] } ] }
+};
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+const SKINS = ['#f6d5b8', '#e7b48a', '#c98c5f', '#8f5b3b', '#5e3b26'];
+const HAIRS = ['#2a1d16', '#5a3a22', '#b88a4e', '#8a8a8a', '#a33b20'];
+const NAMES = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+const OPP = { up:'down', down:'up', left:'right', right:'left' };
+let state = freshState();
+function freshState() { return { flags:{}, notes:[], stamps:[], look:{ skin:SKINS[2], hair:HAIRS[0], shirt:'#3d6fb5', pants:'#3b3b52', style:'short' } }; }
+const player = { x:0, y:0, tx:0, ty:0, dir:'down', moving:false, prog:0, step:0 };
+let pendingEnding = false;
+let curId = 'hub', cur = null, mode = 'title', busy = false, transitioning = false, modal = null, T = 0;
+
+/* NPC looks */
+const look = (skin, hair, shirt, pants, style, extra) => Object.assign({ skin:SKINS[skin], hair:HAIRS[hair], shirt, pants, style }, extra || {});
+
+/* =========================================================
+   MAPS
+   ========================================================= */
+const MAPS = {
+  station: { name:'FIELD STATION', sub:'Crossroads', ground:'w', rows:[
+    'KKKKKKKKKKKK',
+    'wwwwwwwwwwww',
+    'wwLLLwwwwwww',
+    'wwwwwwwwwwww',
+    'wwwwwwwwuuww',
+    'wLwwwwwwuuww',
+    'wwwwwwwwwwww',
+    'XXXXXEXXXXXX'],
+    warps:[{ x:5, y:7, to:'hub', tx:6, ty:5, dir:'down' }],
+    npcs:[
+      { id:'wren', name:'Prof. Wren', x:3, y:3, dir:'down', look:look(3,3,'#7a4f9a','#3b3b52','short',{glasses:true}), talk:wrenTalk },
+      { id:'jo', name:'Jo', x:9, y:3, dir:'left', look:look(0,4,'#5a9a6a','#5b4636','bun'), talk: async () => {
+        await say('Jo', 'Wren has sent researchers out with that question for years. Nobody comes back with a one-word answer.');
+        await say('Jo', 'I think that\'s kind of the point.'); } }
+    ] },
+  hub: { name:'CROSSROADS', sub:'Introduction: The Question', ground:'.', rows:[
+    '##########==############',
+    '#ff......,==,.........f#',
+    '#..RRRRR..==S....RRRR..#',
+    '#..RRRRR..==.....RRRR..#',
+    '#..HOHDH..==.....HOOH..#',
+    '#.....=...==...........#',
+    '#.....=...==...........#',
+    '#S....=...==..........S#',
+    '========================',
+    '========================',
+    '#...f.....==.........,.#',
+    '#..,,.....==...~~~~...f#',
+    '#..,,.....==...~~~~....#',
+    '#f........==...~~~~..f.#',
+    '#.....rr..==...........#',
+    '#.........==S..........#',
+    '#ff.......==.........ff#',
+    '##########==############'],
+    warps:[
+      { x:6, y:4, to:'station', tx:5, ty:6, dir:'up' },
+      { x:10, y:0, to:'caves', tx:10, ty:14, dir:'up', guard:true }, { x:11, y:0, to:'caves', tx:11, ty:14, dir:'up', guard:true },
+      { x:23, y:8, to:'city', tx:1, ty:8, dir:'right', guard:true }, { x:23, y:9, to:'city', tx:1, ty:9, dir:'right', guard:true },
+      { x:0, y:8, to:'hearth', tx:20, ty:8, dir:'left', guard:true }, { x:0, y:9, to:'hearth', tx:20, ty:9, dir:'left', guard:true },
+      { x:10, y:17, to:'frontier', tx:10, ty:1, dir:'down', guard:true }, { x:11, y:17, to:'frontier', tx:11, ty:1, dir:'down', guard:true } ],
+    signs:{
+      '12,2':['NORTH: Deep Time Caves', 'Section 1: Shared Roots. Where do we come from, and what did we inherit?'],
+      '22,7':['EAST: Mirror City', 'Section 2: Boxes That Don\'t Fit. Are the differences we see between people natural categories?'],
+      '1,7':['WEST: Hearth Village', 'Section 3: Same Hearts, Different Hearths. What is universal in everyday life, and what is culture?'],
+      '12,15':['SOUTH: Far Shore Frontier', 'Section 4: World-Makers. How do we shape our worlds, and how do they shape us?'] },
+    npcs:[
+      { id:'milo', name:'Milo', x:14, y:10, dir:'down', wander:true, look:look(1,1,'#e0b040','#4a6a9a','curly'), talk: async () => {
+        await say('Milo', 'Professor Wren says if you go back far enough, everyone in Crossroads is cousins.');
+        await say('Milo', 'Even you! Even ME! ...Even the mayor, which is honestly kind of weird.'); } },
+      { id:'noor', name:'Noor', x:7, y:12, dir:'right', wander:true, look:look(2,0,'#b8402f','#5b4636','long'), talk: async () => {
+        await say('Noor', 'I\'ve walked through a hundred towns. People everywhere cook, sing, grieve, joke and raise children.');
+        await say('Noor', 'But no two towns do any of it the same way. Same song, different verses.'); } },
+      { id:'pell', name:'Pell', x:18, y:6, dir:'down', look:look(4,3,'#6a8a4a','#4a3a2a','bald'), talk: async () => {
+        if (!state.stamps.length) await say('Pell', 'Each road out of town leads to a different part of the big question. Any order works.');
+        await say('Pell', 'Mind the Myths out there. Loud, confident things. They hate evidence.');
+        await say('Pell', 'If you get stuck, open your Field Journal with J. Your notes are your ammunition.'); } }
+    ] },
+  caves: { name:'DEEP TIME CAVES', sub:'Section 1: Shared Roots', ground:'c', rows:[
+    'WWWWWWWWWWWWWWWWWWWWWW',
+    'WWWWWWWWWccgcWWWWWWWWW',
+    'WWWWWWWWWccccWWWWWWWWW',
+    'WWccccccccccccccccccWW',
+    'WWcxxxxxcccccccoccccWW',
+    'WWcxBxxxccccccccccccWW',
+    'WWcxxxBxccccccccccccWW',
+    'WWcxxxxxccccoccccc~~WW',
+    'WWccccccccccccccc~~~WW',
+    'WWWccccccccccccccc~~WW',
+    'WWccccccccocccccccccWW',
+    'WWcoccccccccccccccocWW',
+    'WWccccccccccccccccccWW',
+    'WWWWWWWWccccccWWWWWWWW',
+    'WWWWWWWWWccccWWWWWWWWW',
+    'WWWWWWWWWccccWWWWWWWWW'],
+    warps:[9,10,11,12].map(x => ({ x, y:15, to:'hub', tx: x < 11 ? 10 : 11, ty:1, dir:'down' })),
+    signs:{ '11,1':['A stone marker, worn smooth. Carved into it: "One species. Many ancestors. Countless helpers."'] },
+    npcs:[
+      { id:'lena', name:'Dr. Lena', x:8, y:5, dir:'left', look:look(0,2,'#c9a063','#6b5a3a','cap',{hat:'#c9a063'}), talk: async () => {
+        await say('Dr. Lena', 'Careful, you\'re standing next to a dig! These layers are tens of thousands of years old.');
+        await say('Dr. Lena', 'At Ranis cave in Germany, researchers identified *Homo sapiens* bones about 45,000 years old.');
+        await say('Dr. Lena', 'That means our species and Neanderthals shared Europe for thousands of years (Schulting 2024).');
+        await say('Dr. Lena', 'And they didn\'t just share space. Most people with ancestry from outside Africa carry a little Neanderthal DNA (Green et al. 2010).');
+        await say('Dr. Lena', 'So the border around "human" was never as sharp as we imagine. Our family tree is less a ladder, more a *braided river*.');
+        await addNote('ranis'); } },
+      { id:'tomas', name:'Tomas', x:14, y:9, dir:'down', look:look(3,0,'#4f7a4a','#5b4636','short'), talk: async () => {
+        await say('Tomas', 'This is Juniper. She\'s a chimpanzee. Don\'t ask how she got into a cave of deep time.');
+        await say('Tomas', 'People love to say: "Look at chimps! That\'s what humans are REALLY like underneath."');
+        await say('Tomas', 'But chimps aren\'t our ancestors. They\'re our *cousins*. Our lineages split millions of years ago.');
+        await say('Tomas', 'Chimps kept evolving that whole time too. We share a lot, but human behavior comes from our OWN history of culture and cooperation (Fuentes 2018).');
+        await addNote('cousins'); } },
+      { id:'juniper', name:'Juniper', x:15, y:9, dir:'down', look:{ kind:'chimp' }, talk: async () => {
+        await say('Juniper', 'Hoo-hoo! (Juniper peels a fig and ignores your questions about human nature.)'); } },
+      { id:'ada', name:'Grandma Ada', x:4, y:11, dir:'right', look:look(4,4,'#a8423b','#4a3a2a','bun',{hair:'#e8e1d0'}), talk: async () => {
+        await say('Grandma Ada', 'Come, sit. Help me crack these nuts. The children already have.');
+        await say('Grandma Ada', 'Stories about our past are all about the hunt. But who processed the food? Who pounded, cooked and shared it?');
+        await say('Grandma Ada', 'Mostly women and children, for hours every day. That work fed the camp as much as hunting did (Kramer 2025).');
+        await say('Grandma Ada', 'And no human mother raises a baby alone. Grandmothers, siblings and neighbors all help.');
+        await say('Grandma Ada', 'Scientists call humans *cooperative breeders* (Hrdy 2009). Shared care is part of why our species thrived.');
+        await addNote('camp'); } },
+      { id:'kid1', name:'Ife', x:5, y:12, dir:'up', wander:true, look:look(3,0,'#e07b39','#3b3b52','curly'), talk: async () => {
+        await say('Ife', 'Grandma says I\'m the best nut-cracker in the whole camp. I\'m nine.'); } },
+      { id:'kid2', name:'Pip', x:6, y:11, dir:'left', wander:true, look:look(1,2,'#58a05a','#3b3b52','short'), talk: async () => {
+        await say('Pip', 'I\'m watching my baby cousin today. I\'m seven, so I\'m basically in charge.'); } },
+      { id:'nayra', name:'Nayra', x:17, y:5, dir:'left', look:look(2,0,'#8f3a3a','#5b4636','long'), talk: async () => {
+        await say('Nayra', 'You look surprised to see a woman carrying a spear. You shouldn\'t be.');
+        await say('Nayra', 'Anthropologists Sarah Lacy and Cara Ocobock point out that estrogen helps bodies burn fat and resist fatigue, which is perfect for long endurance hunts (Lacy and Ocobock 2024).');
+        await say('Nayra', 'In a 9,000-year-old grave in the Andes, archaeologists found a young woman buried with a big-game hunting kit (Haas et al. 2020).');
+        await say('Nayra', 'And across 63 foraging societies with good records, women hunted in about 79% of them (Anderson et al. 2023).');
+        await say('Nayra', 'The Myth at the back of this cave says otherwise. Take this evidence and show it who\'s boss.');
+        await addNote('hunter'); } },
+      { id:'m1', kind:'myth', x:10, y:2, dir:'down', talk: () => mythEncounter('m1') }
+    ] },
+  city: { name:'MIRROR CITY', sub:'Section 2: Boxes That Don\'t Fit', ground:'p', rows:[
+    '######################',
+    '#RRRR..RRRRRR..RRRR..#',
+    '#HOOH..HOHHOH..HOOH..#',
+    '#pppppppppppppppppppp#',
+    '#ppppppppYYpppppppppp#',
+    '#pppppppppppppppppppp#',
+    '#ppMMppppppppppppMMpp#',
+    '#pppppppppppppppppppp#',
+    'pppppppppppppppppppppp',
+    'pppppppppppppppppppppp',
+    '#pppppppppppppp====pp#',
+    '#..f....,,....=ss=...#',
+    '#..,,..rr.....=ss=.f.#',
+    '#.............====...#',
+    '#f..................f#',
+    '######################'],
+    warps:[{ x:0, y:8, to:'hub', tx:22, ty:8, dir:'left' }, { x:0, y:9, to:'hub', tx:22, ty:9, dir:'left' }],
+    npcs:[
+      { id:'vic', name:'Vic', x:8, y:5, dir:'up', look:look(1,4,'#e0b040','#4a4a5a','cap',{hat:'#e0b040'}), talk: async () => {
+        await say('Vic', 'Welcome to Mirror City, home of the Great Sorting Machine! It sorts people into neat biological boxes.');
+        await say('Vic', '...At least, it\'s supposed to. It keeps jamming.');
+        await say('Vic', 'Every time I set the boundaries, someone falls between them. Turns out most human genetic variation (around 85%) is found *within* populations, not between them (Lewontin 1972).');
+        await say('Vic', 'Biological anthropologists say race isn\'t an accurate description of human biological variation. It\'s a social category with real social effects (AABA 2019).');
+        await say('Vic', 'Maybe the problem isn\'t the people. Maybe it\'s the boxes.');
+        await addNote('boxes'); } },
+      { id:'dee', name:'Coach Dee', x:13, y:12, dir:'right', look:look(4,0,'#d9534f','#3b3b52','short'), talk: async () => {
+        await say('Coach Dee', 'You run? Folks around here think speed comes in "racial" packages.');
+        await say('Coach Dee', 'Goodman and Graves call that one of the three big myths of race, along with myths about IQ and health (Goodman and Graves 2022).');
+        await say('Coach Dee', 'Many champion distance runners come from a few specific highland regions, not a whole continent. Altitude, training and opportunity matter more than any "race gene."');
+        await say('Coach Dee', 'And health gaps between groups? Those come largely from racism (stress, unequal care, unequal neighborhoods), not from biology in boxes.');
+        await say('Coach Dee', 'Race isn\'t genetic. But racism has real effects on real bodies.');
+        await addNote('myths'); } },
+      { id:'runner', name:'Runner', x:15, y:11, dir:'down', look:look(2,1,'#f2c94c','#3b3b52','long'), talk: async () => {
+        await say('Runner', 'Coach says I\'m fast because I train at dawn every single day. My grandma says it\'s her soup.'); } },
+      { id:'sol', name:'Sol', x:4, y:7, dir:'down', look:look(2,2,'#c94f7c','#4a3a2a','curly'), talk: async () => {
+        await say('Sol', 'I\'m painting everyone in Mirror City. Look at my palette: no two skin tones are the same.');
+        await say('Sol', 'Skin color tracks sunlight. Near the equator, darker skin protects folate from strong UV. Farther away, lighter skin helps make vitamin D (Jablonski and Chaplin 2000).');
+        await say('Sol', 'It changes gradually across the map: *a gradient, not a border*. And similar tones evolved independently in different places.');
+        await say('Sol', 'So skin color tells you about your ancestors\' sunshine, not about some deep, separate group.');
+        await addNote('cline'); } },
+      { id:'imani', name:'Dr. Imani', x:17, y:5, dir:'down', look:look(3,0,'#ffffff','#4a4a6a','bun',{glasses:true}), talk: async () => {
+        await say('Dr. Imani', 'The boxes don\'t just fail for race. Biology doesn\'t support a strict either-or sex binary either.');
+        await say('Dr. Imani', 'Chromosomes, hormones, anatomy and development all vary, and they don\'t always line up neatly (Fuentes 2022).');
+        await say('Dr. Imani', 'Fuentes argues that recognizing this variation is good science, and good for humanity.');
+        await say('Dr. Imani', 'Variation isn\'t a glitch in being human. *Variation IS being human.*');
+        await addNote('binary'); } },
+      { id:'t1', name:'Resident', x:12, y:7, dir:'left', wander:true, look:look(0,2,'#4f7cc0','#5b4636','short'), talk: async () => {
+        await say('Resident', 'The machine put me in three boxes yesterday and zero boxes today. I\'m starting to take it personally.'); } },
+      { id:'t2', name:'Resident', x:6, y:9, dir:'right', wander:true, look:look(2,0,'#58a05a','#3b3b52','long'), talk: async () => {
+        await say('Resident', 'My mom\'s family is from Ghana and Norway, and my dad\'s family is from Peru. When I walked past the machine it started smoking.'); } },
+      { id:'m2', kind:'myth', x:19, y:8, dir:'down', talk: () => mythEncounter('m2') }
+    ] },
+  hearth: { name:'HEARTH VILLAGE', sub:'Section 3: Same Hearts, Different Hearths', ground:'.', rows:[
+    '######################',
+    '#,,kkkk..........,,..#',
+    '#,,kkkk...TT...TT....#',
+    '#..kkkk..............#',
+    '#.......====.........#',
+    '#..TT...=h.=....TT...#',
+    '#.......=..=.........#',
+    '#..f....====.........#',
+    '#..........===========',
+    '#..........===========',
+    '#..~~~~.....,,.....f.#',
+    '#..~~~~...TT.....,,..#',
+    '#..~~~~..............#',
+    '#f......,,......TT...#',
+    '#....................#',
+    '######################'],
+    warps:[{ x:21, y:8, to:'hub', tx:1, ty:8, dir:'right' }, { x:21, y:9, to:'hub', tx:1, ty:9, dir:'right' }],
+    npcs:[
+      { id:'rosa', name:'Rosa', x:13, y:3, dir:'down', look:look(1,3,'#c94f7c','#4a3a2a','long',{hair:'#d8d8d8'}), talk: async () => {
+        await say('Rosa', 'Ines and I met at a harvest dance fifty years ago. Love at first sight!');
+        await say('Rosa', 'Anthropologists searched for evidence of romantic love in 166 cultures and found it in nearly 90% of them (Jankowiak and Fischer 1992).');
+        await say('Rosa', 'So falling in love seems to be close to a human universal.');
+        await say('Rosa', 'But romantic kissing? Researchers found it in only 46% of 168 cultures (Jankowiak et al. 2016).');
+        await say('Rosa', '*Same heart, different ways of showing it.*');
+        await addNote('love'); } },
+      { id:'ines', name:'Ines', x:14, y:3, dir:'down', look:look(3,3,'#4f7cc0','#3b3b52','bald'), talk: async () => {
+        await say('Ines', 'She left out that she stepped on my foot during that dance. Twice.'); } },
+      { id:'bao', name:'Bao', x:12, y:6, dir:'left', look:look(1,0,'#ffffff','#4a4a5a','short'), talk: async () => {
+        await say('Bao', 'Hungry? Try a toasted cricket! Crunchy, nutty, full of protein.');
+        await say('Bao', 'About 2 billion people eat insects (van Huis et al. 2013). In many places they\'re a delicacy.');
+        await say('Bao', 'So why do some people think it\'s gross? Disgust is *learned*. Esther Landhuis points out that colonial attitudes taught people to look down on eating bugs (Landhuis 2018).');
+        await say('Bao', 'Every human eats. What counts as "food"? That\'s culture.');
+        await addNote('food');
+        const c = await choose('Bao', 'So... want a cricket?', ['Sure!', 'Maybe later']);
+        await say('Bao', c === 0 ? 'Crunch! ...You look surprised. Tastes a bit like popcorn, right?' : 'No pressure. Taste takes time.'); } },
+      { id:'juno', name:'Old Juno', x:10, y:5, dir:'left', look:look(2,3,'#7a4f9a','#4a3a2a','long',{hair:'#e8e1d0'}), talk: async () => {
+        await say('Old Juno', 'Sit by the fire. Humans have gathered around fires like this for hundreds of thousands of years.');
+        await say('Old Juno', 'Agustin Fuentes says our superpower isn\'t strength or speed. It\'s imagination plus collaboration, the *creative spark* (Fuentes 2017).');
+        await say('Old Juno', 'Every people on Earth tells stories, makes music and finds meaning.');
+        await say('Old Juno', 'The capacity is shared. The stories are endlessly different. That is the human pattern.');
+        await addNote('spark'); } },
+      { id:'tavi', name:'Tavi', x:14, y:12, dir:'left', look:look(2,1,'#58a05a','#5b4636','short'), talk: async () => {
+        await say('Tavi', 'See the kids? The oldest is twelve and the youngest is three. They play, work and learn together.');
+        await say('Tavi', 'Karen Kramer found that among Pume foragers and Maya farmers, children spend most of their time in mixed-age groups, teaching each other (Kramer 2021).');
+        await say('Tavi', 'Classrooms sorted by age with one adult in charge are a pretty recent, industrial idea. Kids have grown up in many ways.');
+        await addNote('child'); } },
+      { id:'k1', name:'Lulu (12)', x:8, y:12, dir:'right', wander:true, look:look(3,0,'#e07b39','#3b3b52','bun'), talk: async () => {
+        await say('Lulu', 'I\'m teaching Teo how to weave. He\'s teaching me a song. Fair trade.'); } },
+      { id:'k2', name:'Teo (3)', x:10, y:13, dir:'up', wander:true, look:look(0,2,'#f2c94c','#4a6a9a','short'), talk: async () => {
+        await say('Teo', 'I\'m HELPING.'); } },
+      { id:'k3', name:'Ama (7)', x:12, y:12, dir:'left', wander:true, look:look(4,0,'#d9534f','#3b3b52','curly'), talk: async () => {
+        await say('Ama', 'The big kids show us how to do stuff. Then we show the little kids. That\'s just how it works here!'); } },
+      { id:'m3', kind:'myth', x:3, y:8, dir:'down', talk: () => mythEncounter('m3') }
+    ] },
+  frontier: { name:'FAR SHORE FRONTIER', sub:'Section 4: World-Makers', ground:'n', rows:[
+    'NNNNNNNNNNnnNNNNNNNNNN',
+    'NnnnnnnnnnnnnnnnnnnnnN',
+    'NnniinnnnnnnnnnnnnnnnN',
+    'NnniinnnnngnnnnnniinnN',
+    'NnnnnnnnnnnnnnnniinnnN',
+    'NNnnnnnnnnnnnnnnnnnnNN',
+    'NNNnnnnnnnnnnnnnnnnNNN',
+    '~~~~~mmmmmmmmmmmm~~~~~',
+    '~~~~mmmmmmmmmmmmmm~~~~',
+    '~~~mmmmmmmmmmmmmmmm~~~',
+    '~~~mmmPPPmmmmmmmmmm~~~',
+    '~~~mmmPQPmmmmAmmmmm~~~',
+    '~~~mmmPPPmmmmmmmmmm~~~',
+    '~~~~mmmmmmmmmmmmmm~~~~',
+    '~~~~~mmmmmmmmmmmm~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~'],
+    warps:[{ x:10, y:0, to:'hub', tx:10, ty:16, dir:'up' }, { x:11, y:0, to:'hub', tx:11, ty:16, dir:'up' }],
+    signs:{ '10,3':['A permafrost monitoring station. The readout blinks: GROUND TEMPERATURE RISING.'] },
+    npcs:[
+      { id:'sam', name:'Sam', x:5, y:3, dir:'down', look:look(0,1,'#d9534f','#3b3b52','cap',{hat:'#d9534f'}), talk: async () => {
+        await say('Sam', 'Watch your step. The ground here is turning to slush. This permafrost stayed frozen for thousands of years.');
+        await say('Sam', 'Anthropologist Susan Crate has worked for decades with Sakha communities in Siberia, where thawing permafrost is changing homes, pastures and lakes.');
+        await say('Sam', 'Sakha elders noticed the seasons shifting (in their stories, the "Bull of Winter" no longer arrives) alongside what scientists were measuring.');
+        await say('Sam', 'Crate argues we need Indigenous and local knowledge together with science to understand climate change. In a way, *we all live on permafrost* (Crate 2021).');
+        await addNote('permafrost'); } },
+      { id:'sled', name:'Kid', x:15, y:4, dir:'left', wander:true, look:look(1,4,'#4f7cc0','#3b3b52','cap',{hat:'#58a05a'}), talk: async () => {
+        await say('Kid', 'My big sister says this ice used to hold up a whole sled team. Now it\'s mostly puddles.'); } },
+      { id:'kai', name:'Kai', x:14, y:9, dir:'right', look:look(3,0,'#8a5ab0','#3b3b52','short'), talk: async () => {
+        await say('Kai', 'Grandpa\'s on his phone more than I am!');
+        await say('Kai', 'Anthropologists studied smartphones in places like Kyoto, Milan and Santiago. People everywhere bend phones to fit their own lives (Haapio-Kirk and Murariu 2021).');
+        await say('Kai', 'The researchers even describe the phone as a *transportal home*, a place people live, not just a tool (Miller et al. 2021).');
+        await say('Kai', 'Same device. Totally different lives.');
+        await addNote('phone'); } },
+      { id:'ode', name:'Grandpa Ode', x:15, y:9, dir:'left', look:look(4,3,'#a8423b','#4a3a2a','short',{hair:'#d8d8d8',glasses:true}), talk: async () => {
+        await say('Grandpa Ode', 'Ha! I use it to see my grandchildren in three countries. And to send them very long voice messages.'); } },
+      { id:'rho', name:'Rho', x:9, y:11, dir:'left', look:look(2,2,'#e8ecf2','#7c8697','bun'), talk: async () => {
+        await say('Rho', 'Next stop: Mars! ...Eventually.');
+        await say('Rho', 'Some people say we should terraform Mars and reshape it to fit us. But humans have already changed Earth so much that scientists call this era the Anthropocene.');
+        await say('Rho', 'Anthropologist Michael Oman-Reagan calls for an *interplanetary environmentalism*: thinking about what we owe other worlds, and any microbes living there, before we remake them (Oman-Reagan 2016).');
+        await say('Rho', 'Wherever humans go, we bring our cultures, our values and our choices with us.');
+        await addNote('space'); } },
+      { id:'m4', kind:'myth', x:16, y:13, dir:'down', talk: () => mythEncounter('m4') }
+    ] }
+};
+const TILE_TEXT = {
+  K:'Shelves packed with field notebooks and back issues of anthropology magazines.',
+  L:'A desk buried under maps, bone casts and half-finished coffee.',
+  Y:'The Great Sorting Machine wheezes. Its screen reads: ERROR. HUMAN VARIATION IS CONTINUOUS. BOXES NOT FOUND.',
+  B:'Fossil bones in the dig. A tag reads: "Do not touch. Seriously."',
+  h:'The fire crackles. People have gathered around fires like this for hundreds of thousands of years.',
+  T:'A tent of hides and woven mats. It smells like woodsmoke.',
+  M:'A market stall selling goods from everywhere, priced in a currency you don\'t recognize.',
+  Q:'Painted on the rocket\'s hull: "Wherever we go, we take culture with us."',
+  A:'An antenna pointed at the sky, listening.',
+  O:'Through the window, someone is cooking dinner. It smells amazing.',
+  g:'A weathered stone marker.'
+};
+// normalize rows
+for (const [id, m] of Object.entries(MAPS)) {
+  m.id = id; m.W = Math.max(...m.rows.map(r => r.length)); m.H = m.rows.length;
+  m.rows.forEach((r, i) => { if (r.length !== m.W) console.warn('Row length mismatch', id, i, r.length, m.W); });
+  m.rows = m.rows.map(r => r.padEnd(m.W, m.ground).slice(0, m.W));
+  m.npcs.forEach(n => { n.home = n.dir; n.timer = 1 + Math.random() * 3; });
+}
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+const KEYMAP = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up', s:'down', a:'left', d:'right', W:'up', S:'down', A:'left', D:'right',
+  z:'a', Z:'a', ' ':'a', Enter:'a', x:'b', X:'b', Escape:'b', Backspace:'b', j:'start', J:'start', Tab:'start', m:'mute', M:'mute' };
+const dirStack = [];
+const isDir = b => b === 'up' || b === 'down' || b === 'left' || b === 'right';
+function press(b, repeat) {
+  if (b === 'mute') { if (!repeat) { muted = !muted; if (!muted) sfx('select'); } return; }
+  if (isDir(b) && !repeat) { const i = dirStack.indexOf(b); if (i >= 0) dirStack.splice(i, 1); dirStack.push(b); }
+  if (repeat && !(isDir(b) && modal)) return;
+  if (modal) { modal(b); return; }
+  if (mode !== 'play' || busy || transitioning) return;
+  if (b === 'a') interact();
+  else if (b === 'start') openJournal(false);
+}
+function release(b) { const i = dirStack.indexOf(b); if (i >= 0) dirStack.splice(i, 1); }
+addEventListener('keydown', e => {
+  const b = KEYMAP[e.key]; if (!b) return;
+  e.preventDefault(); press(b, e.repeat);
+});
+addEventListener('keyup', e => { const b = KEYMAP[e.key]; if (b) release(b); });
+addEventListener('blur', () => { dirStack.length = 0; });
+document.querySelectorAll('#touch button').forEach(btn => {
+  const b = btn.dataset.b;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('on'); press(b, false); });
+  const up = () => { btn.classList.remove('on'); release(b); };
+  btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up);
+});
+if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');
+
+/* =========================================================
+   DIALOG
+   ========================================================= */
+const D = { el:$('#dialog'), name:$('#dname'), text:$('#dtext'), next:$('#dnext'), ch:$('#dchoices') };
+let typing = null;
+D.el.addEventListener('click', () => { if (modal) modal('a'); });
+function showDialog(name) {
+  D.el.classList.remove('hidden');
+  if (name) { D.name.textContent = name; D.name.classList.remove('hidden'); } else D.name.classList.add('hidden');
+}
+function hideDialog() { D.el.classList.add('hidden'); D.ch.innerHTML = ''; }
+function renderText(str) {
+  D.text.innerHTML = ''; const spans = []; let hl = false;
+  for (const c of str) {
+    if (c === '*') { hl = !hl; continue; }
+    const s = document.createElement('span'); s.textContent = c; if (hl) s.className = 'hl'; s.style.visibility = 'hidden';
+    D.text.appendChild(s); spans.push(s);
+  }
+  return spans;
+}
+function typeOut(str) {
+  const spans = renderText(str); let i = 0; D.next.classList.add('hidden');
+  return new Promise(res => {
+    let iv = null;
+    typing = { finish() { for (; i < spans.length; i++) spans[i].style.visibility = 'visible'; clearInterval(iv); typing = null; modal = null; res(); } };
+    modal = b => { if ((b === 'a' || b === 'b') && typing) typing.finish(); };
+    iv = setInterval(() => { if (!typing) return; if (i >= spans.length) { typing.finish(); return; } spans[i].style.visibility = 'visible'; if (i % 3 === 0) sfx('blip'); i++; }, 16);
+  });
+}
+function waitBtn() { return new Promise(res => { modal = b => { if (b === 'a' || b === 'b') { modal = null; res(); } }; }); }
+async function say(name, text) {
+  showDialog(name); D.ch.innerHTML = ''; D.ch.className = '';
+  await typeOut(text); D.next.classList.remove('hidden');
+  await waitBtn();
+}
+async function choose(name, text, opts, cls) {
+  showDialog(name); D.ch.innerHTML = '';
+  await typeOut(text); D.next.classList.add('hidden');
+  let sel = 0; D.ch.className = cls || '';
+  D.ch.innerHTML = opts.map(o => `<div class="opt">${o}</div>`).join('');
+  const els = [...D.ch.children];
+  const upd = () => els.forEach((e, i) => e.classList.toggle('sel', i === sel)); upd();
+  return new Promise(res => {
+    const pick = i => { modal = null; D.ch.innerHTML = ''; sfx('select'); res(i); };
+    const handler = b => {
+      if (b === 'up') { sel = (sel + opts.length - 1) % opts.length; upd(); sfx('move'); }
+      else if (b === 'down') { sel = (sel + 1) % opts.length; upd(); sfx('move'); }
+      else if (b === 'a') pick(sel);
+    };
+    els.forEach((e, i) => { e.addEventListener('click', ev => { ev.stopPropagation(); if (modal === handler) pick(i); }); e.addEventListener('mouseenter', () => { sel = i; upd(); }); });
+    modal = handler;
+  });
+}
+async function runScript(fn) {
+  if (busy) return; busy = true;
+  try { await fn(); } catch (e) { console.error(e); }
+  finally { hideDialog(); modal = null; busy = false; save(); updateStampBar(); if (pendingEnding) { pendingEnding = false; showEnding(); } }
+}
+async function addNote(id) {
+  if (state.notes.includes(id)) return;
+  state.notes.push(id); sfx('note');
+  await say(null, `[+] FIELD NOTE ADDED: *${NOTES[id].title}*  (press J to read your journal)`);
+}
+
+/* =========================================================
+   WORLD
+   ========================================================= */
+function loadMap(id) { curId = id; cur = MAPS[id]; }
+const tileAt = (x, y) => (x < 0 || y < 0 || x >= cur.W || y >= cur.H) ? 'X' : cur.rows[y][x];
+const npcVisible = n => !(n.kind === 'myth' && state.flags[n.id]);
+const npcAt = (x, y) => cur.npcs.find(n => n.x === x && n.y === y && npcVisible(n));
+const warpAt = (x, y) => (cur.warps || []).find(w => w.x === x && w.y === y);
+function blocked(x, y) { if (x < 0 || y < 0 || x >= cur.W || y >= cur.H) return true; return SOLID.has(tileAt(x, y)) || !!npcAt(x, y); }
+let bumpT = 0;
+function tryMove(dir) {
+  player.dir = dir; const [dx, dy] = NAMES[dir]; const nx = player.x + dx, ny = player.y + dy;
+  const w = warpAt(nx, ny);
+  if (w && w.guard && !state.flags.journal) { runScript(() => say(null, 'You should check in with Professor Wren at the Field Station first.')); return; }
+  if (blocked(nx, ny) && !w) { if (T - bumpT > .35) { sfx('bump'); bumpT = T; } return; }
+  player.tx = nx; player.ty = ny; player.moving = true; player.prog = 0; player.step ^= 1;
+}
+function interact() {
+  const [dx, dy] = NAMES[player.dir]; const fx = player.x + dx, fy = player.y + dy;
+  const n = npcAt(fx, fy);
+  if (n) { runScript(async () => { if (n.kind !== 'myth' && !n.look.kind) n.dir = OPP[player.dir]; await n.talk(n); n.dir = n.home; }); return; }
+  const key = fx + ',' + fy;
+  if (cur.signs && cur.signs[key]) { runScript(async () => { for (const p of cur.signs[key]) await say(null, p); }); return; }
+  const txt = TILE_TEXT[tileAt(fx, fy)];
+  if (txt) runScript(() => say(null, txt));
+}
+async function fade(to, ms) { const F = $('#fade'); F.style.transition = `opacity ${ms}ms`; F.style.opacity = to; await sleep(ms + 20); }
+let bannerTimer = null;
+function showBanner(m) {
+  const B = $('#banner'); B.querySelector('.t').textContent = m.name; B.querySelector('.s').textContent = m.sub || '';
+  B.classList.add('show'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => B.classList.remove('show'), 2600);
+}
+async function warpTo(id, x, y, dir) {
+  transitioning = true; sfx('warp');
+  await fade(1, 180);
+  loadMap(id); Object.assign(player, { x, y, tx:x, ty:y, dir, moving:false, prog:0 });
+  await fade(0, 180);
+  transitioning = false; showBanner(cur); save();
+}
+function update(dt) {
+  T += dt;
+  if (mode !== 'play') return;
+  if (player.moving) {
+    player.prog += dt * 4.6;
+    if (player.prog >= 1) {
+      player.x = player.tx; player.y = player.ty; player.moving = false; player.prog = 0;
+      const w = warpAt(player.x, player.y);
+      if (w) { warpTo(w.to, w.tx, w.ty, w.dir); return; }
+    }
+  }
+  if (!player.moving && !modal && !busy && !transitioning && dirStack.length) tryMove(dirStack[dirStack.length - 1]);
+  if (!busy) for (const n of cur.npcs) if (n.wander) { n.timer -= dt; if (n.timer <= 0) { n.timer = 1.5 + Math.random() * 3; n.dir = ['up','down','left','right'][Math.floor(Math.random() * 4)]; } }
+}
+function draw() {
+  const m = cur; if (!m) return;
+  let ppx = (player.x + (player.tx - player.x) * player.prog) * TILE, ppy = (player.y + (player.ty - player.y) * player.prog) * TILE;
+  let camX, camY;
+  if (mode === 'title') { const maxX = m.W * TILE - SW; camX = (Math.sin(T * .12) * .5 + .5) * maxX; camY = (m.H * TILE - SH) / 2 + Math.sin(T * .09) * 20; }
+  else { camX = ppx + 8 - SW / 2; camY = ppy + 8 - SH / 2; }
+  const clampC = (c, mapPx, view) => mapPx <= view ? (mapPx - view) / 2 : Math.max(0, Math.min(mapPx - view, c));
+  camX = Math.round(clampC(camX, m.W * TILE, SW)); camY = Math.round(clampC(camY, m.H * TILE, SH));
+  ctx.fillStyle = P.ink; ctx.fillRect(0, 0, SW, SH);
+  const fr = Math.floor(T * 2) % 2;
+  const x0 = Math.max(0, Math.floor(camX / TILE)), y0 = Math.max(0, Math.floor(camY / TILE));
+  for (let y = y0; y < Math.min(m.H, y0 + VH + 2); y++) for (let x = x0; x < Math.min(m.W, x0 + VW + 2); x++)
+    ctx.drawImage(tileImg(m.rows[y][x], m.ground, hash(x, y) & 3, fr), x * TILE - camX, y * TILE - camY);
+  // entities
+  const ents = m.npcs.filter(npcVisible).map(n => ({ y:n.y * TILE, n }));
+  if (mode === 'play') ents.push({ y:ppy, p:true });
+  ents.sort((a, b) => a.y - b.y);
+  for (const e of ents) {
+    if (e.p) {
+      const fr2 = player.moving ? (player.prog < .5 ? 1 + player.step : 0) : 0;
+      shadow(ppx - camX, ppy - camY);
+      ctx.drawImage(personSprite(state.look, player.dir, fr2 > 2 ? 1 : fr2), Math.round(ppx - camX), Math.round(ppy - camY) - 2);
+    } else {
+      const n = e.n, sx = n.x * TILE - camX, sy = n.y * TILE - camY;
+      if (n.kind === 'myth') { const b = Math.round(Math.sin(T * 3 + n.x) * 1.5); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(sx + 4, sy + 14, 8, 2); drawMyth(ctx, sx, sy - 3 + b, T, MYTHS[n.id].color, 1); }
+      else { shadow(sx, sy); ctx.drawImage(personSprite(n.look, n.dir, 0), sx, sy - 2); }
+    }
+  }
+}
+function shadow(x, y) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(Math.round(x) + 4, Math.round(y) + 13, 8, 2); ctx.fillRect(Math.round(x) + 3, Math.round(y) + 14, 10, 1); }
+
+/* =========================================================
+   BATTLE
+   ========================================================= */
+const BT = { el:$('#battle'), mcv:$('#mythCv'), pcv:$('#pCv'), hp:$('#mythHP'), hearts:$('#hearts'), name:$('#mythName'), mbox:$('#mythBox'), pbox:$('#playerBox') };
+let battleMyth = null;
+const HEART = '<svg viewBox="0 0 7 6" class="heart%c"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
+function setHearts(n) { BT.hearts.innerHTML = [0,1,2].map(i => HEART.replace('%c', i < n ? '' : ' off')).join(''); }
+function setHP(n, max) { BT.hp.style.width = (100 * n / max) + '%'; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pulse(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 450); }
+async function battle(M) {
+  battleMyth = M; hideDialog(); $('#banner').classList.remove('show');
+  BT.el.style.background = `linear-gradient(${M.bg[0]} 0%, ${M.bg[1]} 55%, ${M.bg[2]} 100%)`;
+  BT.name.textContent = 'MYTH: ' + M.short; BT.hp.style.background = M.color;
+  BT.mbox.classList.remove('gone');
+  const pg = BT.pcv.getContext('2d'); pg.clearRect(0, 0, 16, 16); pg.drawImage(personSprite(state.look, 'up', 0), 0, 0);
+  let hp = M.rounds.length, hearts = 3; setHP(hp, hp); setHearts(hearts);
+  sfx('warp'); await fade(1, 200); BT.el.classList.remove('hidden'); await fade(0, 200);
+  await say(null, `The Myth of *${M.short}* blocks your path! Answer its claims with evidence.`);
+  for (const R of M.rounds) {
+    let solved = false;
+    while (!solved) {
+      await say('MYTH', R.claim);
+      const opts = shuffle(R.opts.slice());
+      const i = await choose(null, 'Which evidence do you use?', opts.map(o => o.t), 'small');
+      const o = opts[i];
+      if (o.k === 'strong') {
+        sfx('hit'); pulse(BT.mbox, 'hit'); hp--; setHP(hp, M.rounds.length);
+        await say(null, '*STRONG EVIDENCE!* ' + o.fb); solved = true;
+      } else {
+        sfx('hurt'); pulse(BT.pbox, 'hurt'); hearts--; setHearts(hearts);
+        await say(null, (o.k === 'weak' ? '*Weak evidence.* ' : '*That backfires!* ') + o.fb + ' (-1 curiosity)');
+        if (hearts <= 0) {
+          await say(null, 'You run out of curiosity and retreat to rethink. Tip: talk to the people in this area and check your Journal (J), then try again!');
+          await fade(1, 200); BT.el.classList.add('hidden'); battleMyth = null; await fade(0, 200);
+          return false;
+        }
+      }
+    }
+  }
+  BT.mbox.classList.add('gone'); sfx('win');
+  await say(null, `The Myth of *${M.short}* fades away!`);
+  await fade(1, 250); BT.el.classList.add('hidden'); battleMyth = null; await fade(0, 250);
+  return true;
+}
+async function mythEncounter(id) {
+  const M = MYTHS[id], sec = SECTIONS.find(s => s.id === M.zone);
+  for (const l of M.intro) await say('MYTH', l);
+  const have = sec.notes.filter(n => state.notes.includes(n)).length;
+  if (have < sec.notes.length) await say(null, `(You have ${have} of ${sec.notes.length} field notes from this area. More evidence will help!)`);
+  const c = await choose(null, 'Challenge the Myth?', ['Challenge it with evidence!', 'Not yet. Gather more notes first.']);
+  if (c !== 0) { await say(null, 'You back away slowly. The Myth smirks.'); return; }
+  const won = await battle(M);
+  if (!won) { const [dx, dy] = NAMES[OPP[player.dir]]; if (!blocked(player.x + dx, player.y + dy)) { player.x += dx; player.y += dy; player.tx = player.x; player.ty = player.y; } return; }
+  state.flags[id] = true; if (!state.stamps.includes(M.zone)) state.stamps.push(M.zone);
+  for (const l of M.win) await say(null, l);
+  sfx('stamp');
+  await say(null, `You earned the *${sec.stamp.toUpperCase()}*!  (${state.stamps.length} of 4)`);
+  await say(null, 'Journal updated. ' + sec.sum);
+  if (state.stamps.length === 4) await say(null, 'You have all four Field Stamps! Return to Professor Wren at the Crossroads Field Station.');
+}
+
+/* =========================================================
+   STORY: Wren, intro, ending
+   ========================================================= */
+async function wrenTalk() {
+  const W = 'Prof. Wren';
+  const n = state.stamps.length;
+  if (n >= 4) { await ending(); return; }
+  if (n === 0) await say(W, 'Off you go! North, east, west, south: any order works. Press J to read your Field Journal anytime.');
+  else await say(W, `You have ${n} of 4 Field Stamps. Wonderful progress!`);
+  const left = SECTIONS.filter(s => !state.stamps.includes(s.id)).map(s => s.place).join(', ');
+  await say(W, `Still to explore: ${left}.`);
+  await say(W, 'Remember: talk to everyone before you face a Myth. Evidence is your best tool.');
+}
+async function intro() {
+  $('#black').classList.remove('hidden');
+  await say(null, 'Every human society has asked some version of the same question...');
+  await say(null, '*What makes us human?* What makes us similar, and what sets us apart?');
+  await say(null, 'Humans vary in endless small ways. Before you set out, choose how you look.');
+  const s = await choose(null, 'Skin tone:', SKINS.map((c, i) => `<span class="sw" style="background:${c}"></span>Tone ${i + 1}`));
+  const h = await choose(null, 'Hair:', ['Short', 'Long', 'Curly', 'Bun', 'Cap']);
+  const hc = h === 4 ? 0 : await choose(null, 'Hair color:', HAIRS.map((c, i) => `<span class="sw" style="background:${c}"></span>${['Black','Brown','Blond','Gray','Red'][i]}`));
+  state.look = { skin:SKINS[s], hair:HAIRS[hc], shirt:'#3d6fb5', pants:'#3b3b52', style:['short','long','curly','bun','cap'][h], hat:'#d9534f' };
+  await say(null, 'You are a new field researcher at the Crossroads Field Station. Your journal is empty. Let\'s change that.');
+  loadMap('station'); Object.assign(player, { x:3, y:4, tx:3, ty:4, dir:'up', moving:false, prog:0 });
+  hideDialog(); await sleep(150);
+  $('#black').classList.add('hidden');
+  showBanner(cur);
+  const W = 'Prof. Wren';
+  await say(W, 'Ah, you made it! Welcome to the Crossroads Field Station. I\'m Professor Wren.');
+  await say(W, 'Anthropology studies humans in every time and place: our bodies, our pasts, our languages, our cultures.');
+  await say(W, 'Your assignment is the biggest question in the field: *What makes us human?* What makes us similar, and what sets us apart?');
+  await say(W, 'Four regions surround Crossroads, and each holds a piece of the answer.');
+  await say(W, 'NORTH: the *Deep Time Caves*, where our evolutionary past still lingers.');
+  await say(W, 'EAST: *Mirror City*, where people keep trying to sort each other into boxes.');
+  await say(W, 'WEST: *Hearth Village*, where everyday life happens: love, food, childhood, stories.');
+  await say(W, 'SOUTH: the *Far Shore Frontier*, where humans are reshaping the planet and looking to the stars.');
+  await say(W, 'Be warned: each region is haunted by a *MYTH*, an idea about humans that sounds true but isn\'t.');
+  await say(W, 'Talk to people, collect *field notes*, then use that evidence to dispel each Myth and earn a Field Stamp.');
+  sfx('note');
+  await say(null, '[+] You received the *FIELD JOURNAL*! Press J (or the JOURNAL button) to open it.');
+  state.flags.journal = true;
+  await say(W, 'Come back when you have all four stamps. Then we\'ll answer the question together. Good luck!');
+}
+async function ending() {
+  const W = 'Prof. Wren';
+  await say(W, 'All four Field Stamps! Let\'s open your journal together.');
+  await say(W, 'In the *Deep Time Caves* you learned we share one braided family tree, and that cooperation and shared care were there from the start.');
+  await say(W, 'In *Mirror City* you saw that human variation is real but continuous. The boxes that divide us were made by people, not nature.');
+  await say(W, 'In *Hearth Village* you found that love, food, learning and stories are everywhere, but no culture\'s way is the "normal" one.');
+  await say(W, 'And at the *Frontier* you met humans as world-makers, reshaping Earth and dreaming of other planets, responsible for what we make.');
+  const c = await choose(W, 'So, researcher: what makes us human?', [
+    'A shared set of capacities, expressed in endlessly different ways.',
+    'Our biology, and nothing else.',
+    'Whatever my own culture says is normal.']);
+  if (c === 1) await say(W, 'Biology is part of it, but remember the caves: our bodies were shaped by culture and cooperation too.');
+  if (c === 2) await say(W, 'Careful! That\'s the Myth of MY WAY IS NORMAL talking. Remember Hearth Village.');
+  await say(W, 'What makes us *similar* is a shared set of capacities: to cooperate, to care, to love, to imagine, to make meaning and to make worlds.');
+  await say(W, 'What *sets us apart* isn\'t a set of natural boxes. It\'s culture, history and environment, the countless ways we put those shared capacities to use.');
+  await say(W, 'Being human isn\'t one thing. It\'s one theme with billions of variations, and that includes you.');
+  state.flags.finished = true; save();
+  pendingEnding = true;
+}
+
+/* =========================================================
+   JOURNAL
+   ========================================================= */
+const J = { el:$('#journal'), body:$('#jbody') };
+let jTab = 0, jArchive = false, jPrevModal = null;
+const STAMP_SVG = {
+  caves:c => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${c}" stroke="#1b1b2a" stroke-width="2"/><path d="M15 25v-7l-5-5M16 18l5-6M15 21l-4 2M17 21l4 2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="10" cy="12" r="2.5" fill="#fff"/><circle cx="21.5" cy="11" r="2.5" fill="#fff"/><circle cx="16" cy="8" r="2.5" fill="#fff"/></svg>`,
+  city:c => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${c}" stroke="#1b1b2a" stroke-width="2"/><ellipse cx="16" cy="15" rx="6" ry="8" fill="#fff"/><ellipse cx="16" cy="15" rx="3.5" ry="5.5" fill="#cfe8f7"/><path d="M16 23v4M12 27h8" stroke="#fff" stroke-width="2.2"/></svg>`,
+  hearth:c => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${c}" stroke="#1b1b2a" stroke-width="2"/><path d="M16 6c3 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4-1-4 0-7 2-10z" fill="#fff"/><path d="M16 15c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd35a"/></svg>`,
+  frontier:c => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${c}" stroke="#1b1b2a" stroke-width="2"/><path d="M5 21h22" stroke="#fff" stroke-width="2"/><path d="M8 21a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M22 6l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff"/></svg>`
+};
+function updateStampBar() {
+  const bar = $('#stampbar');
+  if (mode !== 'play' || !state.flags.journal) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  bar.innerHTML = SECTIONS.map(s => STAMP_SVG[s.id](state.stamps.includes(s.id) ? s.color : '#5a5a6a')).join('');
+}
+function renderJournal() {
+  document.querySelectorAll('.jtab').forEach(t => t.classList.toggle('on', +t.dataset.t === jTab));
+  const all = jArchive || state.flags.finished;
+  let h = '';
+  if (jTab === 0) {
+    h += `<h2>Introduction: The Question</h2><p>${INTRO_TEXT}</p>`;
+    for (const s of SECTIONS) {
+      h += `<h2>Section ${s.n}: ${s.title}</h2><div class="place">${s.place} &middot; ${s.q}</div>`;
+      for (const id of s.notes) {
+        const n = NOTES[id];
+        if (all || state.notes.includes(id)) h += `<div class="note"><b>${n.title}</b><p>${n.text}</p><span class="cite">(${n.cite})</span></div>`;
+        else h += `<div class="note locked"><b>??? </b><p>Talk to people in ${s.place} to fill in this note.</p></div>`;
+      }
+      if (all || state.stamps.includes(s.id)) h += `<div class="sum">${s.sum}</div>`;
+    }
+  } else if (jTab === 1) {
+    h += `<h2>Field Stamps (${state.stamps.length}/4)</h2><div class="stamps">` + SECTIONS.map(s => {
+      const got = all || state.stamps.includes(s.id);
+      return `<div class="stamp">${STAMP_SVG[s.id](got ? s.color : '#c9c1ad')}<div>${got ? s.stamp : '???'}</div><div style="opacity:.65">${s.place}</div></div>`;
+    }).join('') + '</div><p>Defeat the Myth in each region to earn its stamp. With all four, return to Professor Wren.</p>';
+  } else if (jTab === 2) {
+    h += '<h2>Course readings (SAPIENS)</h2><ul>' + SOURCES_CLASS.map(s => `<li>${s}</li>`).join('') + '</ul>';
+    h += '<h2>Additional scholarship</h2><ul>' + SOURCES_OUT.map(s => `<li>${s}</li>`).join('') + '</ul>';
+  } else {
+    h += `<h2>How to Play</h2><p><b>Move:</b> arrow keys or WASD &middot; <b>Talk / advance / choose:</b> Z, Enter or Space &middot; <b>Back:</b> X or Esc &middot; <b>Journal:</b> J &middot; <b>Sound:</b> M. On phones and tablets, use the on-screen buttons.</p>
+      <p><b>Goal:</b> Explore the four regions around Crossroads. Talk to everyone to collect field notes. Then face each region's Myth: it makes a claim, and you answer with the strongest evidence. Weak or wrong answers cost a heart of Curiosity. Run out and you can try again.</p>
+      <p>Earn all four Field Stamps, then return to Professor Wren in the Field Station.</p>
+      <p>Your progress saves automatically in this browser.</p>`;
+  }
+  J.body.innerHTML = h; J.body.scrollTop = 0;
+}
+let jOnClose = null;
+function openJournal(archive, onClose) {
+  jArchive = archive; jOnClose = onClose || null; J.el.classList.remove('hidden'); renderJournal(); sfx('select');
+  jPrevModal = modal;
+  modal = b => {
+    if (b === 'b' || b === 'start') closeJournal();
+    else if (b === 'left' || b === 'right') { jTab = (jTab + (b === 'left' ? 3 : 1)) % 4; renderJournal(); sfx('move'); }
+    else if (b === 'up') J.body.scrollTop -= J.body.clientHeight * .25;
+    else if (b === 'down' || b === 'a') J.body.scrollTop += J.body.clientHeight * .25;
+  };
+}
+function closeJournal() { J.el.classList.add('hidden'); modal = jPrevModal; jPrevModal = null; sfx('move'); if (jArchive) showTitle(); else if (jOnClose) { const f = jOnClose; jOnClose = null; f(); } }
+document.querySelectorAll('.jtab').forEach(t => t.addEventListener('click', () => { jTab = +t.dataset.t; renderJournal(); }));
+$('#jclose').addEventListener('click', () => closeJournal());
+
+/* =========================================================
+   MENUS: title + ending
+   ========================================================= */
+function menu(el, items) {
+  let sel = 0;
+  el.innerHTML = items.map(it => `<div class="opt">${it.label}</div>`).join('');
+  const els = [...el.children]; const upd = () => els.forEach((e, i) => e.classList.toggle('sel', i === sel)); upd();
+  const handler = b => {
+    if (b === 'up') { sel = (sel + items.length - 1) % items.length; upd(); sfx('move'); }
+    else if (b === 'down') { sel = (sel + 1) % items.length; upd(); sfx('move'); }
+    else if (b === 'a') { sfx('select'); items[sel].act(); }
+  };
+  els.forEach((e, i) => { e.addEventListener('click', () => { sel = i; upd(); handler('a'); }); e.addEventListener('mouseenter', () => { sel = i; upd(); }); });
+  modal = handler;
+}
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && MAPS[s.map] ? s : null; } catch (e) { return null; } }
+function save() {
+  if (mode !== 'play' || !state.flags.journal) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ map:curId, x:player.x, y:player.y, dir:player.dir, flags:state.flags, notes:state.notes, stamps:state.stamps, look:state.look })); } catch (e) {}
+}
+function showTitle() {
+  mode = 'title'; loadMap('hub'); updateStampBar();
+  $('#title').classList.remove('hidden'); $('#ending').classList.add('hidden');
+  const sv = loadSave(); const items = [];
+  if (sv) items.push({ label:'Continue', act:() => { state = { flags:sv.flags || {}, notes:sv.notes || [], stamps:sv.stamps || [], look:sv.look || freshState().look }; startPlay(sv.map, sv.x, sv.y, sv.dir || 'down'); } });
+  items.push({ label:'New Journey', act:newGame });
+  items.push({ label:'Field Notes Archive (read everything)', act:() => { $('#title').classList.add('hidden'); jTab = 0; modal = null; openJournal(true); } });
+  items.push({ label:'How to Play', act:() => { $('#title').classList.add('hidden'); jTab = 3; modal = null; openJournal(true); } });
+  menu($('#tmenu'), items);
+}
+async function startPlay(map, x, y, dir) {
+  $('#title').classList.add('hidden'); modal = null;
+  await fade(1, 150);
+  mode = 'play'; loadMap(map); Object.assign(player, { x, y, tx:x, ty:y, dir, moving:false, prog:0 });
+  updateStampBar(); await fade(0, 200); showBanner(cur);
+}
+function newGame() {
+  $('#title').classList.add('hidden'); modal = null;
+  state = freshState(); mode = 'play';
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  runScript(intro);
+}
+function showEnding() {
+  const E = $('#ending'); E.classList.remove('hidden');
+  menu($('#emenu'), [
+    { label:'Read the Field Journal', act:() => { E.classList.add('hidden'); modal = null; jTab = 0; openJournal(false, showEnding); } },
+    { label:'Keep exploring', act:() => { E.classList.add('hidden'); modal = null; } },
+    { label:'Back to title', act:() => { E.classList.add('hidden'); showTitle(); } }
+  ]);
+}
+
+/* =========================================================
+   LAYOUT + LOOP
+   ========================================================= */
+function resize() {
+  const touch = document.body.classList.contains('touch');
+  const availW = innerWidth - 16, availH = innerHeight - (touch ? 200 : 44);
+  let s = Math.min(availW / SW, availH / SH);
+  if (s >= 3) s = Math.floor(s); else s = Math.max(1, Math.floor(s * 4) / 4);
+  const scr = $('#screen'); scr.style.width = SW * s + 'px'; scr.style.height = SH * s + 'px';
+  document.documentElement.style.setProperty('--u', s);
+}
+addEventListener('resize', resize); resize();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); draw();
+  if (battleMyth) { const g = BT.mcv.getContext('2d'); g.clearRect(0, 0, 16, 16); drawMyth(g, 0, 1, T, battleMyth.color, 1); }
+  requestAnimationFrame(frame);
+}
+loadMap('hub');
+showTitle();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
