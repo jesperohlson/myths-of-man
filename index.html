@@ -379,13 +379,13 @@ const NOTES = {
   myths: { title:'Race Is Real, But Not Genetic', text:'Popular myths about race and athletics, IQ and health fall apart under evidence. Athletic success clusters in specific places with specific training and opportunities, and health gaps track racism (stress, unequal care) rather than genes.', cite:'Goodman and Graves 2022' },
   cline: { title:'A Gradient, Not a Border', text:'Skin color tracks ultraviolet sunlight, balancing protection of folate (darker skin) against vitamin D production (lighter skin). It changes gradually across geography and evolved independently in different places, so it does not mark separate groups.', cite:'Jablonski and Chaplin 2000' },
   binary: { title:'More Than Two Boxes', text:'Chromosomes, hormones, anatomy and development vary and do not always line up into a strict binary. Fuentes argues that recognizing biological variation in sex is both better science and better for humanity.', cite:'Fuentes 2022' },
-  love: { title:'Same Heart, Different Kiss', text:'Romantic love appears in nearly 90% of the cultures surveyed, so it is close to a human universal. But romantic kissing was found in only 46% of 168 cultures. A shared feeling, expressed in culturally specific ways.', cite:'Jankowiak and Fischer 1992; Jankowiak et al. 2016' },
+  love: { title:'Same Heart, Different Kiss', text:'Romantic love appears in nearly 90% of the cultures surveyed, so it is close to a human universal. But romantic kissing was found in only 46% of 168 cultures. A shared feeling, expressed in culturally specific ways.', cite:'Jankowiak and Fischer 1992; Jankowiak, Garcia, and Volsche 2016' },
   food: { title:'Taste Is Learned', text:'Around 2 billion people eat insects, many as prized foods. Disgust at eating bugs is learned, and was spread partly by colonial attitudes. Every human eats, but what counts as "food" is culture.', cite:'Landhuis 2018; van Huis et al. 2013' },
   child: { title:'Many Ways to Grow Up', text:'Among Pume foragers and Maya farmers, children spend most of their time in mixed-age groups, watching and teaching each other. Age-graded classrooms run by one adult are a recent, industrial way of raising kids.', cite:'Kramer 2021' },
   spark: { title:'The Creative Spark', text:'What sets humans apart is not strength or speed but imagination combined with intense collaboration. Every society tells stories, makes art and builds meaning. The capacity is shared; the forms are endlessly different.', cite:'Fuentes 2017' },
   permafrost: { title:'We All Live on Permafrost', text:'Thawing permafrost is transforming Sakha communities in Siberia. Elders noticed the seasons changing alongside the scientists who were measuring it. Crate argues we need Indigenous and local knowledge together with science to grasp climate change.', cite:'Crate 2021' },
   phone: { title:'Same Phone, Different Lives', text:'Anthropologists studying smartphones from Kyoto to Milan to Santiago found that people bend the same device to fit very different lives, ages and cultures. For many, the phone is a "transportal home": a place where they live.', cite:'Haapio-Kirk and Murariu 2021; Miller et al. 2021' },
-  space: { title:'Taking Ourselves to the Stars', text:'Humans already reshape Earth so much that some call this era the Anthropocene. Before we terraform Mars, Oman-Reagan argues for an interplanetary environmentalism: asking what we owe other worlds, and any life on them.', cite:'Oman-Reagan 2016' }
+  space: { title:'Taking Ourselves to the Stars', text:'Humans already reshape Earth so much that some call this era the Anthropocene. Before we terraform Mars, Oman-Reagan argues for an interplanetary environmentalism: asking what we owe other worlds, and any life on them.', cite:'Oman-Reagan 2016a, 2016b' }
 };
 const SECTIONS = [
   { id:'caves', n:1, title:'Shared Roots', place:'Deep Time Caves', q:'Where do we come from, and what did we inherit?', notes:['ranis','cousins','camp','hunter'], stamp:'Root Stamp', color:'#8e5ad6',
@@ -401,7 +401,7 @@ const INTRO_TEXT = 'What makes us human? What makes us similar, and what sets us
 const SOURCES_CLASS = [
   'Crate, Susan Alexandra. 2021. "We All Live on Permafrost." <i>SAPIENS</i>. https://www.sapiens.org/culture/climate-change-siberia/',
   'Fuentes, Agust&iacute;n. 2018. "Chimpanzees Can\'t Tell Us Much About Being Human." <i>SAPIENS</i>, July 3, 2018. https://www.sapiens.org/biology/chimpanzees-cant-tell-us-much-about-being-human/',
-  'Fuentes, Agust&iacute;n. 2022. "Biological Science Rejects the Sex Binary, and That\'s Good for Humanity." <i>SAPIENS</i>, May 2022. https://www.sapiens.org/biology/biological-science-rejects-the-sex-binary-and-thats-good-for-humanity/',
+  'Fuentes, Agust&iacute;n. 2022. "Biological Science Rejects the Sex Binary, and That\'s Good for Humanity." <i>SAPIENS</i>, May 11, 2022. https://www.sapiens.org/biology/biological-science-rejects-the-sex-binary-and-thats-good-for-humanity/',
   'Goodman, Alan, and Joseph L. Graves Jr. 2022. "Athletics, IQ, Health: Three Myths of Race." <i>SAPIENS</i>, April 14, 2022. https://www.sapiens.org/biology/athletics-iq-health-myths-of-race/',
   'Haapio-Kirk, Laura, and Georgiana Murariu. 2021. "How People Actually Use Their Smartphones." <i>SAPIENS</i>, October 28, 2021. https://www.sapiens.org/culture/anthropology-smartphones/',
   'Jankowiak, William, Justin R. Garcia, and Shelly Volsche. 2016. "The Half of the World That Doesn\'t Make Out." <i>SAPIENS</i>, February 10, 2016. https://www.sapiens.org/culture/is-romantic-kissing-a-human-universal/',
@@ -409,21 +409,22 @@ const SOURCES_CLASS = [
   'Kramer, Karen L. 2025. "How Women Shaped Human Evolution Through Food Processing." <i>SAPIENS</i>, July 23, 2025. https://www.sapiens.org/biology/human-evolution-food-processing-women-children/',
   'Lacy, Sarah A., and Cara Ocobock. 2024. "Dismantling the \'Man the Hunter\' Myth." <i>SAPIENS</i>. https://www.sapiens.org/biology/gendered-labor-ancient/',
   'Landhuis, Esther. 2018. "Why Don\'t More Humans Eat Bugs?" <i>SAPIENS</i>, November 30, 2018. https://www.sapiens.org/culture/eat-bugs/',
-  'Oman-Reagan, Michael P. 2016. "Interplanetary Environmentalism," Parts 1 and 2. <i>SAPIENS</i>. https://www.sapiens.org/culture/alien-microbes-interplanetary-environmentalism/',
+  'Oman-Reagan, Michael P. 2016a. "Interplanetary Environmentalism (Part 1)." <i>SAPIENS</i>. https://www.sapiens.org/culture/terraform-mars-anthropocene/',
+  'Oman-Reagan, Michael P. 2016b. "Interplanetary Environmentalism (Part 2)." <i>SAPIENS</i>. https://www.sapiens.org/culture/alien-microbes-interplanetary-environmentalism/',
   'Schulting, Rick. 2024. "Excavating the Coexistence of Neanderthals and Modern Humans." <i>SAPIENS</i>, March 5, 2024. https://www.sapiens.org/biology/coexistence-neanderthals-humans/'
 ];
 const SOURCES_OUT = [
   'American Association of Physical Anthropologists (AAPA). 2019. "AAPA Statement on Race and Racism." <i>American Journal of Physical Anthropology</i> 169 (3): 400&ndash;402.',
-  'Anderson, Abigail, Sophia Chilczuk, Kaylie Nelson, Roxanne Ruther, and Cara Wall-Scheffler. 2023. "The Myth of Man the Hunter: Women\'s Contribution to the Hunt across Ethnographic Contexts." <i>PLOS ONE</i> 18 (6): e0287101.',
+  'Anderson, Abigail, Sophia Chilczuk, Kaylie Nelson, Roxanne Ruther, and Cara Wall-Scheffler. 2023. "The Myth of Man the Hunter: Women\'s Contribution to the Hunt across Ethnographic Contexts." <i>PLOS ONE</i> 18 (6): e0287101. https://doi.org/10.1371/journal.pone.0287101.',
   'Fuentes, Agust&iacute;n. 2017. <i>The Creative Spark: How Imagination Made Humans Exceptional</i>. New York: Dutton.',
-  'Green, Richard E., et al. 2010. "A Draft Sequence of the Neandertal Genome." <i>Science</i> 328 (5979): 710&ndash;22.',
-  'Haas, Randall, et al. 2020. "Female Hunters of the Early Americas." <i>Science Advances</i> 6 (45): eabd0310. https://doi.org/10.1126/sciadv.abd0310.',
+  'Green, Richard E., Johannes Krause, Adrian W. Briggs, Tomislav Maricic, Udo Stenzel, Martin Kircher, Nick Patterson, et al. 2010. "A Draft Sequence of the Neandertal Genome." <i>Science</i> 328 (5979): 710&ndash;22.',
+  'Haas, Randall, James Watson, Tammy Buonasera, John Southon, Jennifer C. Chen, Sarah Noe, Kevin Smith, Carlos Viviano Llave, Jelmer Eerkens, and Glendon Parker. 2020. "Female Hunters of the Early Americas." <i>Science Advances</i> 6 (45): eabd0310. https://doi.org/10.1126/sciadv.abd0310.',
   'Hrdy, Sarah Blaffer. 2009. <i>Mothers and Others: The Evolutionary Origins of Mutual Understanding</i>. Cambridge, MA: Belknap Press of Harvard University Press.',
   'Jablonski, Nina G., and George Chaplin. 2000. "The Evolution of Human Skin Coloration." <i>Journal of Human Evolution</i> 39 (1): 57&ndash;106.',
   'Jankowiak, William R., and Edward F. Fischer. 1992. "A Cross-Cultural Perspective on Romantic Love." <i>Ethnology</i> 31 (2): 149&ndash;55.',
   'Lewontin, Richard C. 1972. "The Apportionment of Human Diversity." <i>Evolutionary Biology</i> 6: 381&ndash;98.',
-  'Miller, Daniel, et al. 2021. <i>The Global Smartphone: Beyond a Youth Technology</i>. London: UCL Press.',
-  'van Huis, Arnold, et al. 2013. <i>Edible Insects: Future Prospects for Food and Feed Security</i>. FAO Forestry Paper 171. Rome: Food and Agriculture Organization of the United Nations.'
+  'Miller, Daniel, Laila Abed Rabho, Patrick Awondo, Maya de Vries, Mar&iacute;lia Duque, Pauline Garvey, Laura Haapio-Kirk, et al. 2021. <i>The Global Smartphone: Beyond a Youth Technology</i>. London: UCL Press.',
+  'van Huis, Arnold, Joost Van Itterbeeck, Harmke Klunder, Esther Mertens, Afton Halloran, Giulia Muir, and Paul Vantomme. 2013. <i>Edible Insects: Future Prospects for Food and Feed Security</i>. FAO Forestry Paper 171. Rome: Food and Agriculture Organization of the United Nations.'
 ];
 
 /* ---------------- myths (battles) ---------------- */
@@ -465,7 +466,7 @@ const MYTHS = {
     win:['The Myth shrinks, startled to discover it was only one way among many.', 'Love, hunger, learning and imagination are shared, and each takes endlessly different forms. Different isn\'t wrong.'],
     rounds:[
       { claim:'Kissing is natural. EVERY human does it!', opts:[
-        { k:'strong', t:'Romantic kissing was found in only 46% of 168 cultures studied (Jankowiak et al. 2016).', fb:'Love is near-universal, but kissing is cultural.' },
+        { k:'strong', t:'Romantic kissing was found in only 46% of 168 cultures studied (Jankowiak, Garcia, and Volsche 2016).', fb:'Love is near-universal, but kissing is cultural.' },
         { k:'weak', t:'Some people just don\'t like kissing.', fb:'Individual taste isn\'t the same thing as a cultural pattern.' },
         { k:'wrong', t:'Cultures without kissing just haven\'t discovered it yet.', fb:'That assumes one culture is "ahead" of the others. Classic ethnocentrism!' } ] },
       { claim:'Eating bugs is disgusting! Only desperate people do it!', opts:[
@@ -489,7 +490,7 @@ const MYTHS = {
         { k:'weak', t:'Phones come in lots of different colors.', fb:'Ha. True, but only cosmetic.' },
         { k:'wrong', t:'Everyone uses their phone in exactly the same way.', fb:'Ethnographers found the opposite. Use varies with age, place and culture.' } ] },
       { claim:'Space is EMPTY! Humans can do whatever we want out there!', opts:[
-        { k:'strong', t:'Anthropologists call for an interplanetary environmentalism: asking what we owe other worlds before we remake them (Oman-Reagan 2016).', fb:'Our values, and our responsibilities, travel with us.' },
+        { k:'strong', t:'Anthropologists call for an interplanetary environmentalism: asking what we owe other worlds before we remake them (Oman-Reagan 2016a, 2016b).', fb:'Our values, and our responsibilities, travel with us.' },
         { k:'weak', t:'Space is really, really big.', fb:'It is. That\'s not an argument, though.' },
         { k:'wrong', t:'Mars is just rocks, so ethics don\'t apply there.', fb:'Our values travel with us, and Mars might even hold microbial life.' } ] } ] }
 };
@@ -703,7 +704,7 @@ const MAPS = {
         await say('Rosa', 'Ines and I met at a harvest dance fifty years ago. Love at first sight!');
         await say('Rosa', 'Anthropologists searched for evidence of romantic love in 166 cultures and found it in nearly 90% of them (Jankowiak and Fischer 1992).');
         await say('Rosa', 'So falling in love seems to be close to a human universal.');
-        await say('Rosa', 'But romantic kissing? Researchers found it in only 46% of 168 cultures (Jankowiak et al. 2016).');
+        await say('Rosa', 'But romantic kissing? Researchers found it in only 46% of 168 cultures (Jankowiak, Garcia, and Volsche 2016).');
         await say('Rosa', '*Same heart, different ways of showing it.*');
         await addNote('love'); } },
       { id:'ines', name:'Ines', x:14, y:3, dir:'down', look:look(3,3,'#4f7cc0','#3b3b52','bald'), talk: async () => {
@@ -774,7 +775,7 @@ const MAPS = {
       { id:'rho', name:'Rho', x:9, y:11, dir:'left', look:look(2,2,'#e8ecf2','#7c8697','bun'), talk: async () => {
         await say('Rho', 'Next stop: Mars! ...Eventually.');
         await say('Rho', 'Some people say we should terraform Mars and reshape it to fit us. But humans have already changed Earth so much that scientists call this era the Anthropocene.');
-        await say('Rho', 'Anthropologist Michael Oman-Reagan calls for an *interplanetary environmentalism*: thinking about what we owe other worlds, and any microbes living there, before we remake them (Oman-Reagan 2016).');
+        await say('Rho', 'Anthropologist Michael Oman-Reagan calls for an *interplanetary environmentalism*: thinking about what we owe other worlds, and any microbes living there, before we remake them (Oman-Reagan 2016a, 2016b).');
         await say('Rho', 'Wherever humans go, we bring our cultures, our values and our choices with us.');
         await addNote('space'); } },
       { id:'m4', kind:'myth', x:16, y:13, dir:'down', talk: () => mythEncounter('m4') }
