@@ -1145,7 +1145,7 @@ function renderJournal() {
     }).join('') + '</div><p>Defeat the Myth in each region to earn its stamp. With all four, return to Professor Wren.</p>';
   } else if (jTab === 2) {
     h += '<h2>Course readings (SAPIENS)</h2><ul>' + SOURCES_CLASS.map(s => `<li>${s}</li>`).join('') + '</ul>';
-    h += '<h2>Additional scholarship</h2><ul>' + SOURCES_OUT.map(s => `<li>${s}</li>`).join('') + '</ul>';
+    h += '<h2>Additional Scholarly Sources</h2><ul>' + SOURCES_OUT.map(s => `<li>${s}</li>`).join('') + '</ul>';
   } else {
     h += `<h2>How to Play</h2><p><b>Move:</b> arrow keys or WASD &middot; <b>Talk / advance / choose:</b> Z, Enter or Space &middot; <b>Back:</b> X or Esc &middot; <b>Journal:</b> J &middot; <b>Sound:</b> M. On phones and tablets, use the on-screen buttons.</p>
       <p><b>Goal:</b> Explore the four regions around Crossroads. Talk to everyone to collect field notes. Then face each region's Myth: it makes a claim, and you answer with the strongest evidence. Weak or wrong answers cost a heart of Curiosity. Run out and you can try again.</p>
